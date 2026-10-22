@@ -1084,13 +1084,15 @@ namespace AccountingSystem.Controllers.ApiControllers
                         })
                         .Select(x => new StockItemsViewModel()
                         {
+                            Id = x.First().ID,
                             ItemID = x.First().Item.ID,
                             ItemName = x.First().Item.NativeName,
                             Quantity = x.Sum(s => s.Quantity),
                             StockID = x.First().WarehouseID,
                             StockName = x.First().Warehouse.Name,
                             UnitID = x.First().Item.Unit.ID,
-                            UnitName = x.First().Item.Unit.Name
+                            UnitName = x.First().Item.Unit.Name,
+                            PurchaseBaseCurrencyPrice = x.First().PurchaseBaseCurrencyPrice
                         }).ToList();
             return Ok(data);
         }
