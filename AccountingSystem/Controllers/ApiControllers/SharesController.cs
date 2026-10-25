@@ -23,16 +23,18 @@ namespace AccountingSystem.Controllers.ApiControllers
             public int AccountId { get; set; }
             public int TreasureAccountId { get; set; }
             public int CurrencyId { get; set; }
+            public DateTime EntryDate { get; set; }
             public decimal Amount { get; set; }
             public string Remarks { get; set; }
         }
 
         public class ShareDivisionAllocation
         {
+            public int ShareId { get; set; }
             public int AccountId { get; set; }
             public string AccountName { get; set; }
             public string AccountCode { get; set; }
-            public int SharesCount { get; set; }
+            public DateTime ShareDate { get; set; }
             public decimal ShareAmount { get; set; }
             public decimal Weight { get; set; }
             public decimal Percentage { get; set; }
@@ -67,7 +69,8 @@ namespace AccountingSystem.Controllers.ApiControllers
 
             var shares = await _context.Shares
                 .Where(x => x.AccountId == accountId)
-                .OrderByDescending(x => x.ID)
+                .OrderByDescending(x => x.CreationDate)
+                .ThenByDescending(x => x.ID)
                 .Select(x => new
                 {
                     x.ID,
@@ -86,6 +89,10 @@ namespace AccountingSystem.Controllers.ApiControllers
             if (request == null)
             {
                 return BadRequest("هیله ده د ونډې معلومات ولیکئ.");
+            }
+            if (request.EntryDate == default || request.EntryDate.Date > DateTime.Today)
+            {
+                return BadRequest("د ثبت صحیح نېټه انتخاب کړئ.");
             }
             if (!await _context.Accounts.AnyAsync(x => x.ID == request.AccountId && x.IsActive && x.AccountTypeID == 8))
             {
@@ -112,7 +119,7 @@ namespace AccountingSystem.Controllers.ApiControllers
             try
             {
                 var user = _accessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
-                var date = DateTime.Now;
+                var date = request.EntryDate.Date == DateTime.Today ? DateTime.Now : request.EntryDate.Date;
                 var shareholder = await _context.Accounts.FirstAsync(x => x.ID == request.AccountId && x.IsActive && x.AccountTypeID == 8);
                 var treasure = await _context.Accounts.FirstAsync(x => x.ID == request.TreasureAccountId && x.IsActive && (x.AccountTypeID == 1 || x.AccountTypeID == 2));
                 var shareholderBalance = await _context.AccountBalances.FirstOrDefaultAsync(x => x.AccountID == request.AccountId && x.CurrencyID == request.CurrencyId);
@@ -262,6 +269,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                     await _context.SharesDividers.AddAsync(new SharesDivider()
                     {
                         AccountId = item.AccountId,
+                        ShareId = item.ShareId,
                         ShareAmount = item.ShareAmount,
                         Weight = item.Weight,
                         Percentage = item.Percentage,
@@ -313,7 +321,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 .OrderByDescending(x => x.EndDate).ThenByDescending(x => x.ID).FirstOrDefaultAsync();
             var shares = await _context.Shares.AsNoTracking()
                 .Where(x => x.CreationDate <= endDate)
-                .Select(x => new { x.AccountId, x.CurrencyId, x.Amount, x.CreationDate, x.Account.Name, x.Account.Code })
+                .Select(x => new { ShareId = x.ID, x.AccountId, x.CurrencyId, x.Amount, x.CreationDate, x.Account.Name, x.Account.Code })
                 .ToListAsync();
             if (shares.Count == 0)
             {
@@ -391,7 +399,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 var effectiveDate = x.CreationDate < startDate ? startDate : x.CreationDate;
                 var days = Math.Max(1, (endDate.Date - effectiveDate.Date).Days + 1);
                 var amount = ConvertToMain(x.CurrencyId, x.CreationDate, x.Amount);
-                return new { x.AccountId, x.Name, x.Code, Amount = amount, Weight = amount * days };
+                return new { x.ShareId, x.AccountId, x.Name, x.Code, ShareDate = x.CreationDate, Amount = amount, Weight = amount * days };
             }).ToList();
             result.TotalWeight = weightedShares.Sum(x => x.Weight);
             if (result.TotalWeight <= 0)
@@ -399,18 +407,19 @@ namespace AccountingSystem.Controllers.ApiControllers
                 throw new Exception("د ونډو وزن د وېش لپاره صحیح نه دی.");
             }
 
-            result.Allocations = weightedShares.GroupBy(x => new { x.AccountId, x.Name, x.Code })
+            result.Allocations = weightedShares
                 .Select(x => new ShareDivisionAllocation()
                 {
-                    AccountId = x.Key.AccountId,
-                    AccountName = x.Key.Name,
-                    AccountCode = x.Key.Code,
-                    SharesCount = x.Count(),
-                    ShareAmount = Math.Round(x.Sum(y => y.Amount), Defaults.DefaultDecimals),
-                    Weight = Math.Round(x.Sum(y => y.Weight), Defaults.DefaultDecimals),
-                    Percentage = Math.Round(x.Sum(y => y.Weight) / result.TotalWeight * 100, Defaults.DefaultDecimals),
-                    Amount = Math.Round(result.DividableAmount * x.Sum(y => y.Weight) / result.TotalWeight, Defaults.DefaultDecimals)
-                }).OrderByDescending(x => x.Amount).ToList();
+                    ShareId = x.ShareId,
+                    AccountId = x.AccountId,
+                    AccountName = x.Name,
+                    AccountCode = x.Code,
+                    ShareDate = x.ShareDate,
+                    ShareAmount = Math.Round(x.Amount, Defaults.DefaultDecimals),
+                    Weight = Math.Round(x.Weight, Defaults.DefaultDecimals),
+                    Percentage = Math.Round(x.Weight / result.TotalWeight * 100, Defaults.DefaultDecimals),
+                    Amount = Math.Round(result.DividableAmount * x.Weight / result.TotalWeight, Defaults.DefaultDecimals)
+                }).OrderByDescending(x => x.ShareDate).ThenBy(x => x.AccountCode).ThenBy(x => x.ShareId).ToList();
 
             var roundingDifference = Math.Round(result.DividableAmount - result.Allocations.Sum(x => x.Amount), Defaults.DefaultDecimals);
             if (result.Allocations.Count > 0) result.Allocations[0].Amount += roundingDifference;

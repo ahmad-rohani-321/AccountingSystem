@@ -7,6 +7,8 @@
 }
 @section Styles {
     <link href="~/lib/tom-select/dist/css/tom-select.bootstrap5.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/flatpickr.min.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/themes/soft-card.css" rel="stylesheet" />
 }
 <div class="row row-deck row-cards">
     <div class="col-12">
@@ -63,6 +65,10 @@
                         <select class="form-control" id="share-currency" placeholder="اسعار انتخاب کړئ"></select>
                     </div>
                     <div class="col-md-6 mb-3">
+                        <label class="form-label" for="share-date">د ثبت نېټه</label>
+                        <input type="text" class="form-control" id="share-date" autocomplete="off" placeholder="نېټه انتخاب کړئ" />
+                    </div>
+                    <div class="col-md-6 mb-3">
                         <label class="form-label" for="share-amount">مقدار</label>
                         <input type="number" min="0.01" step="any" class="form-control" id="share-amount" placeholder="مقدار" />
                     </div>
@@ -85,6 +91,8 @@
 @section Scripts {
 <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+<script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
+<script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
 <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
 <script>
 $(document).ready(function() {
@@ -94,6 +102,11 @@ $(document).ready(function() {
     });
     var currencySelect = new TomSelect("#share-currency", {
         valueField: "id", labelField: "name", searchField: ["name"], create: false
+    });
+    var shareDatePicker = flatpickr("#share-date", {
+        locale: "fa",
+        defaultDate: new Date(),
+        allowInput: true
     });
 
     $.get("/api/Accounts/ContributorAccounts", function(data) {
@@ -142,6 +155,7 @@ $(document).ready(function() {
         $("#share-account").val($("#shareholder-name").text());
         treasureSelect.clear();
         currencySelect.clear();
+        shareDatePicker.setDate(new Date(), true);
         $("#createShareModal").modal("show");
     });
 
@@ -149,6 +163,10 @@ $(document).ready(function() {
     shareValidator
         .addField("#share-treasure", [{ rule: "required", errorMessage: "خزانه انتخاب کړئ" }])
         .addField("#share-currency", [{ rule: "required", errorMessage: "اسعار انتخاب کړئ" }])
+        .addField("#share-date", [
+            { rule: "required", errorMessage: "د ثبت نېټه انتخاب کړئ" },
+            { validator: function(value) { return moment.from(value, "fa", "YYYY/MM/DD").isValid(); }, errorMessage: "صحیح نېټه ولیکئ" }
+        ])
         .addField("#share-amount", [
             { rule: "required", errorMessage: "مقدار ولیکئ" },
             { validator: function(value) { return Number.isFinite(Number(value)) && Number(value) > 0; }, errorMessage: "مقدار باید له صفر څخه لوړ وي" }
@@ -167,6 +185,7 @@ $(document).ready(function() {
                 accountId: accountId,
                 treasureAccountId: treasureSelect.getValue(),
                 currencyId: currencySelect.getValue(),
+                entryDate: moment.from($("#share-date").val(), "fa", "YYYY/MM/DD").locale("en").format("YYYY-MM-DD"),
                 amount: Number($("#share-amount").val()),
                 remarks: $("#share-remarks").val()
             }),

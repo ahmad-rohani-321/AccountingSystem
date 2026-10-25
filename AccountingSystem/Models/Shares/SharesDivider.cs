@@ -17,6 +17,8 @@ public class SharesDivider : BaseEntity
     [ForeignKey(nameof(AccountId))]
     public Account Account { get; set; }
 
+    public int? ShareId { get; set; }
+
     public int CurrencyId { get; set; }
     [ForeignKey(nameof(CurrencyId))]
     public Currency Currency { get; set; }

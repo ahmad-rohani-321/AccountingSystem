@@ -33,7 +33,7 @@
     </div>
     <div class="card">
         <div class="card-header"><div><h3 class="card-title">د شریکانو برخه</h3><div class="text-muted mt-1">هره ونډه د مبلغ او د پانګونې د مودې له مخې حسابېږي.</div></div></div>
-        <div class="table-responsive"><table class="table table-hover table-vcenter mb-0"><thead><tr><th>شریک</th><th>حساب کوډ</th><th>د ونډو شمېر</th><th>د ونډو مجموعه</th><th>وزن</th><th>فیصدي</th><th>وېشل سوی مبلغ</th></tr></thead><tbody id="divisionRows"><tr><td colspan="7" class="text-center text-muted py-5">معلومات ترلاسه کېږي...</td></tr></tbody></table></div>
+        <div class="table-responsive"><table class="table table-hover table-vcenter mb-0"><thead><tr><th>ونډه #</th><th>شریک</th><th>حساب کوډ</th><th>د ونډې نېټه</th><th>د ونډې مقدار</th><th>وزن</th><th>فیصدي</th><th>وېشل سوی مبلغ</th></tr></thead><tbody id="divisionRows"><tr><td colspan="8" class="text-center text-muted py-5">معلومات ترلاسه کېږي...</td></tr></tbody></table></div>
     </div>
 </div>
 
@@ -58,7 +58,7 @@
                     },
                     error: function (response) {
                         calculation = null;
-                        $("#divisionRows").html('<tr><td colspan="7" class="text-center text-muted py-5">معلومات نسته</td></tr>');
+                        $("#divisionRows").html('<tr><td colspan="8" class="text-center text-muted py-5">معلومات نسته</td></tr>');
                         showToast("warning", response.responseText || "د ونډو معلومات ترلاسه نه سول.");
                     }
                 });
@@ -66,12 +66,13 @@
 
             function loadRows(rows) {
                 var table = $("#divisionRows").empty();
-                if (!rows.length) { table.append('<tr><td colspan="7" class="text-center text-muted py-5">د وېش لپاره ونډې نسته</td></tr>'); return; }
+                if (!rows.length) { table.append('<tr><td colspan="8" class="text-center text-muted py-5">د وېش لپاره ونډې نسته</td></tr>'); return; }
                 $.each(rows, function (_, item) {
                     var row = $("<tr>");
+                    $("<td>").text(item.shareId).appendTo(row);
                     $("<td>").addClass("fw-semibold").text(item.accountName).appendTo(row);
                     $("<td>").text(item.accountCode).appendTo(row);
-                    $("<td>").text(number.format(item.sharesCount)).appendTo(row);
+                    $("<td>").text(moment(item.shareDate).format("jYYYY/jMM/jDD")).appendTo(row);
                     $("<td>").text(number.format(item.shareAmount) + " " + calculation.mainCurrencyName).appendTo(row);
                     $("<td>").text(number.format(item.weight)).appendTo(row);
                     $("<td>").text(number.format(item.percentage) + "%").appendTo(row);

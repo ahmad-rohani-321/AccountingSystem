@@ -40,7 +40,7 @@ namespace AccountingSystem.Data
             modelBuilder.Entity<StockTransactions>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
             modelBuilder.Entity<Share>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
             modelBuilder.Entity<SharesDivider>()
-                .HasIndex(x => new { x.SharesCalculatorID, x.AccountId })
+                .HasIndex(x => new { x.SharesCalculatorID, x.ShareId })
                 .IsUnique();
 
             // Change AspNet default Identity table names to remove 'AspNet'

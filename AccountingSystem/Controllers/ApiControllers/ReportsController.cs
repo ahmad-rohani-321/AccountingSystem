@@ -36,7 +36,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 .Select(x => new { x.ID, x.CurrencyName, x.CurrencySymbole }).ToListAsync();
             var accountOptions = await _context.Accounts.AsNoTracking()
                 .Where(x => x.IsActive && accountTypeIds.Contains(x.AccountTypeID))
-                .OrderBy(x => x.Name).ThenBy(x => x.ID)
+                .OrderBy(x => x.Code).ThenBy(x => x.ID)
                 .Select(x => new { x.ID, x.Name, x.Code, x.AccountTypeID }).ToListAsync();
 
             if (selectedAccountId != 0 && !accountOptions.Any(x => x.ID == selectedAccountId))
@@ -48,7 +48,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 .Where(x => x.IsActive && accountTypeIds.Contains(x.AccountTypeID) &&
                     (selectedAccountTypeId == 0 || x.AccountTypeID == selectedAccountTypeId) &&
                     (selectedAccountId == 0 || x.ID == selectedAccountId))
-                .OrderBy(x => x.Name).ThenBy(x => x.ID)
+                .OrderBy(x => x.Code).ThenBy(x => x.ID)
                 .Select(x => new { x.ID, x.Name, x.Code, x.AccountTypeID, AccountTypeName = x.AccountType.Name })
                 .ToListAsync();
             var selectedAccountIds = accounts.Select(x => x.ID).ToArray();
