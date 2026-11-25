@@ -10,7 +10,7 @@ using AccountingSystem.Models.Identity;
 
 namespace AccountingSystem.Controllers.ApiControllers
 {
-    [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Finance)]
+    [Authorize(Roles = SystemRoles.Administrator)]
     [Route("api/[controller]")]
     [ApiController]
     public class SharesController(ApplicationDbContext context, IHttpContextAccessor accessor) : ControllerBase
@@ -198,7 +198,6 @@ namespace AccountingSystem.Controllers.ApiControllers
             }
         }
 
-        [Authorize(Roles = SystemRoles.Administrator)]
         [HttpGet("DividerPreview")]
         public async Task<ActionResult> DividerPreview()
         {
@@ -212,7 +211,6 @@ namespace AccountingSystem.Controllers.ApiControllers
             }
         }
 
-        [Authorize(Roles = SystemRoles.Administrator)]
         [HttpPost("Divide")]
         public async Task<ActionResult> Divide()
         {

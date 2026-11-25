@@ -550,6 +550,8 @@ namespace AccountingSystem.Controllers.ApiControllers
                 {
                     ItemId = x.ID,
                     ItemName = x.NativeName,
+                    ItemCode = x.SKU,
+                    ItemImage = x.ImageName,
                     Price = _context.ItemsPrices
                         .Where(p => p.ItemID == x.ID)
                         .OrderByDescending(p => p.CreationDate)

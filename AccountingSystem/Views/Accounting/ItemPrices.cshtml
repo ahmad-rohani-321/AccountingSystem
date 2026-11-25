@@ -4,6 +4,17 @@
     ViewData["ItemPrices"] = "active";
 }
 
+@section Styles {
+    <style>
+        .item-price-image {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+    </style>
+}
+
 <div class="row row-deck row-cards">
     <div class="card">
         <div class="card-header">
@@ -14,6 +25,8 @@
                 <table class="table table-hover table-bordered table-striped">
                     <thead>
                         <tr>
+                            <th>انځور</th>
+                            <th>د جنس کوډ</th>
                             <th>د جنس نوم</th>
                             <th>قیمت</th>
                             <th>کړنی</th>
@@ -38,17 +51,30 @@
                 type: "GET",
                 success: function(data) {
                     var table = $("#itemPricesList");
-                    var pricesTable = table.closest("table");
-                    destroyListingDataTable(pricesTable);
                     table.empty();
 
                     if (!data.length) {
-                        initializeListingDataTable(pricesTable, 2);
+                        $("<tr>")
+                            .append($("<td>").attr("colspan", 5).addClass("text-center text-muted").text("معلومات نسته"))
+                            .appendTo(table);
                         return;
                     }
 
                     data.forEach(function(item) {
                         var row = $("<tr>").attr("data-id", item.itemId).attr("data-price", item.price);
+                        var imageCell = $("<td>");
+                        if (item.itemImage) {
+                            $("<img>")
+                                .addClass("item-price-image")
+                                .attr("src", "/Items/" + item.itemImage)
+                                .attr("alt", item.itemName)
+                                .on("error", function() { $(this).attr("src", "/default.png").off("error"); })
+                                .appendTo(imageCell);
+                        } else {
+                            $("<span>").addClass("text-muted").text("انځور نسته").appendTo(imageCell);
+                        }
+                        imageCell.appendTo(row);
+                        $("<td>").text(item.itemCode).appendTo(row);
                         $("<td>").text(item.itemName).appendTo(row);
                         $("<td>").addClass("item-price").text(item.price).appendTo(row);
 
@@ -62,7 +88,6 @@
                         actions.appendTo(row);
                         row.appendTo(table);
                     });
-                    initializeListingDataTable(pricesTable, 2);
                 },
                 error: function(xhr) {
                     showToast("warning", xhr.responseText || "د اجناسو قیمتونه بار نه سول.");
@@ -72,7 +97,6 @@
 
         $(document).on("click", ".btn-update-price", function() {
             var row = $(this).closest("tr");
-            destroyListingDataTable(row.closest("table"));
             var price = Number(row.attr("data-price"));
             var priceCell = row.find(".item-price");
             var actions = $(this).closest("td");
