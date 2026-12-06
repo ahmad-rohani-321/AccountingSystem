@@ -48,6 +48,7 @@
     <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
     <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
     <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+    <script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
     <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
     <script src="~/lib/tabler/dist/libs/apexcharts/dist/apexcharts.min.js"></script>
     <script>
@@ -55,8 +56,8 @@
             var request;
             var number = new Intl.NumberFormat();
             new TomSelect("#reportPeriod", { create: false, controlInput: null, allowEmptyOption: false });
-            flatpickr("#reportStartDate", { locale: "fa", defaultDate: new Date(), allowInput: true });
-            flatpickr("#reportEndDate", { locale: "fa", defaultDate: new Date(), allowInput: true });
+            flatpickr("#reportStartDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
+            flatpickr("#reportEndDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
             var chart = new ApexCharts(document.querySelector("#reportPurchasesChart"), {
                 chart: { type: "bar", height: 285, fontFamily: "inherit", toolbar: { show: false } },
                 series: [{ name: "خریدونه", data: [] }], dataLabels: { enabled: false }, noData: { text: "معلومات نسته" },

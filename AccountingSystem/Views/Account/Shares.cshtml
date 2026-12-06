@@ -1,4 +1,4 @@
-﻿
+
 @model int
 @{
     ViewData["title"] = "ونډې";
@@ -93,6 +93,7 @@
 <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
 <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
 <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+<script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
 <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
 <script>
 $(document).ready(function() {
@@ -104,7 +105,7 @@ $(document).ready(function() {
         valueField: "id", labelField: "name", searchField: ["name"], create: false
     });
     var shareDatePicker = flatpickr("#share-date", {
-        locale: "fa",
+        locale: "fa-AF",
         defaultDate: new Date(),
         allowInput: true
     });

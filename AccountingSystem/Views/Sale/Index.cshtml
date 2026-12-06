@@ -169,6 +169,7 @@
 @section Scripts {
     <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
     <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+    <script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
     <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
     <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
     <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
@@ -176,8 +177,8 @@
 
     <script>
         $(document).ready(function() {
-            flatpickr("#startDate", { locale: "fa", defaultDate: new Date(), allowInput: true });
-            flatpickr("#endDate", { locale: "fa", defaultDate: new Date(), allowInput: true });
+            flatpickr("#startDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
+            flatpickr("#endDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
             loadTomSelect("/api/Accounts/GetSuppliers", "#personId", "id", "name");
             loadTomSelect("/api/Currency/Currencies/Simple/", "#currencyId", "id", "name");
             loadTomSelect("/api/Accounts/GetBankAccounts", "#feesSource", "id", "name");

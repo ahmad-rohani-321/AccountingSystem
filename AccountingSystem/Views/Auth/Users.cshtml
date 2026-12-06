@@ -46,6 +46,14 @@
                     <div class="col-md-6"><div class="mb-3"><label class="form-label" for="newRole">صلاحیت</label><select class="form-select" id="newRole"><option value="">صلاحیت انتخاب کړئ</option></select></div></div>
                 </div>
             </div>
+            <div class="modal-body pt-0">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label" for="newRecoveryCode">د بېرته ترلاسه کولو کوډ</label>
+                        <input type="password" dir="ltr" class="form-control" id="newRecoveryCode" inputmode="numeric" autocomplete="new-password" />
+                    </div>
+                </div>
+            </div>
             <div class="modal-footer align-items-end">
                 <button class="btn btn-primary" id="btnCreateUser" type="submit">ثبت <i class="fas fa-save ms-2"></i></button>
                 <button class="btn btn-danger" type="reset" data-bs-dismiss="modal">لغوه <i class="fas fa-times ms-2"></i></button>
@@ -154,6 +162,7 @@
                         $("<h3>").addClass("h3 mb-1 text-break").text(user.firstName + " " + user.lastName).appendTo(body);
                         $("<div>").addClass("text-muted mb-3 text-break").attr("dir", "ltr").text(user.userName).appendTo(body);
                         $("<div>").addClass("text-muted mb-2").text(user.role).appendTo(body);
+                        $("<div>").addClass("text-muted mb-2").text("د بېرته ترلاسه کولو کوډ: " + (user.hasRecoveryCode ? "••••••" : "—")).appendTo(body);
                         $("<span>").addClass(user.isActive ? "badge bg-success-lt" : "badge bg-danger-lt").text(user.isActive ? "فعال" : "غیر فعال").appendTo(body);
                         var actions = $("<div>").addClass("d-flex flex-wrap justify-content-center gap-2 mt-3").appendTo(body);
                         $("<button>").attr("type", "button").text("تغیر").addClass("btn btn-sm btn-primary btn-edit-user").attr("data-user", JSON.stringify(user)).appendTo(actions);
@@ -197,6 +206,10 @@
         .addField("#newEmail", [{ rule: "required", errorMessage: "ایمېل اړین دی" }, { rule: "email", errorMessage: "صحیح ایمېل ولیکئ" }])
         .addField("#newPassword", [{ rule: "required", errorMessage: "پټ نوم اړین دی" }, { rule: "password", errorMessage: "پټ نوم لږ تر لږه ۸ توري او یو عدد ولري" }])
         .addField("#newRole", [{ rule: "required", errorMessage: "صلاحیت انتخاب کړئ" }]);
+        createUserFormValidator.addField("#newRecoveryCode", [{
+            validator: function(value) { return value.length >= 6 && value.length <= 10 && !/[^0-9]/.test(value); },
+            errorMessage: "کوډ باید له ۶ څخه تر ۱۰ پورې عددونه ولري."
+        }]);
         createUserFormValidator.onSuccess(function(event) {
             event.preventDefault();
             checkUserDuplicate($("#newUserName").val(), $("#newFirstName").val(), "", function() {
@@ -205,7 +218,7 @@
                     url: "/api/Users/CreateUser",
                     type: "POST",
                     contentType: "application/json",
-                    data: JSON.stringify({ firstName: $("#newFirstName").val(), lastName: $("#newLastName").val(), userName: $("#newUserName").val(), email: $("#newEmail").val(), password: $("#newPassword").val(), role: newRoleSelect.getValue() }),
+                    data: JSON.stringify({ firstName: $("#newFirstName").val(), lastName: $("#newLastName").val(), userName: $("#newUserName").val(), email: $("#newEmail").val(), password: $("#newPassword").val(), recoveryCode: $("#newRecoveryCode").val(), role: newRoleSelect.getValue() }),
                     success: function() { $("#createUserModal").modal("hide"); showToast("success", "نوی یوزر په بریالیتوب سره جوړ سو."); loadUsers(); },
                     error: function(response) { showToast("warning", response.responseText || "نوی یوزر جوړ نه سو."); },
                     complete: function() { submitButton.prop("disabled", false); }

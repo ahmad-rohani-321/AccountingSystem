@@ -36,3 +36,142 @@
 .ts-dropdown .option {
     background-color: #fff;
 }
+
+[data-bs-theme="dark"] .ts-wrapper .ts-control,
+[data-bs-theme="dark"] .ts-wrapper.single.input-active .ts-control,
+[data-bs-theme="dark"] .ts-wrapper .ts-control > input,
+[data-bs-theme="dark"] .ts-wrapper .ts-control > .item {
+    color: var(--tblr-body-color);
+}
+
+[data-bs-theme="dark"] .ts-control > input::placeholder,
+[data-bs-theme="dark"] .ts-dropdown .no-results,
+[data-bs-theme="dark"] .ts-dropdown [data-disabled] {
+    color: var(--tblr-secondary-color);
+}
+
+[data-bs-theme="dark"] .ts-wrapper.focus .ts-control {
+    border-color: var(--tblr-primary);
+    box-shadow: 0 0 0 .2rem rgba(var(--tblr-primary-rgb), .2);
+}
+
+[data-bs-theme="dark"] .ts-dropdown {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-surface) !important;
+    border-color: var(--tblr-border-color);
+}
+
+[data-bs-theme="dark"] .ts-dropdown-content {
+    padding: .25rem;
+}
+
+[data-bs-theme="dark"] .ts-dropdown .option,
+[data-bs-theme="dark"] .ts-dropdown .optgroup-header,
+[data-bs-theme="dark"] .ts-dropdown .create {
+    color: inherit;
+    background-color: transparent;
+}
+
+[data-bs-theme="dark"] .ts-dropdown [data-selectable] {
+    border-radius: var(--tblr-border-radius);
+}
+
+[data-bs-theme="dark"] .ts-dropdown [data-selectable].active,
+[data-bs-theme="dark"] .ts-dropdown [data-selectable]:hover {
+    color: var(--tblr-body-color);
+    background-color: rgba(var(--tblr-primary-rgb), .2);
+}
+
+[data-bs-theme="dark"] .ts-wrapper.multi .ts-control > .item {
+    background-color: rgba(var(--tblr-primary-rgb), .2);
+    border-color: var(--tblr-border-color);
+}
+
+
+[data-bs-theme="dark"] .flatpickr-calendar {
+    --calendar-hover: rgba(var(--tblr-primary-rgb), .2);
+    --calendar-accent: #93c5fd;
+    color-scheme: dark;
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+    box-shadow: var(--tblr-shadow-lg);
+}
+
+[data-bs-theme="dark"] .flatpickr-calendar.arrowTop::before,
+[data-bs-theme="dark"] .flatpickr-calendar.arrowTop::after {
+    border-bottom-color: var(--tblr-bg-surface);
+}
+
+[data-bs-theme="dark"] .flatpickr-calendar.arrowBottom::before,
+[data-bs-theme="dark"] .flatpickr-calendar.arrowBottom::after {
+    border-top-color: var(--tblr-bg-surface);
+}
+
+[data-bs-theme="dark"] .flatpickr-months .flatpickr-month,
+[data-bs-theme="dark"] .flatpickr-current-month span.cur-month,
+[data-bs-theme="dark"] .flatpickr-current-month input.cur-year,
+[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months,
+[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month,
+[data-bs-theme="dark"] .flatpickr-time input,
+[data-bs-theme="dark"] .flatpickr-time .flatpickr-time-separator,
+[data-bs-theme="dark"] .flatpickr-time .flatpickr-am-pm {
+    color: var(--tblr-body-color);
+}
+
+[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months,
+[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background: var(--tblr-bg-surface);
+}
+
+[data-bs-theme="dark"] .flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month) {
+    color: var(--tblr-secondary-color);
+    fill: currentColor;
+}
+
+[data-bs-theme="dark"] .flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month):hover {
+    color: var(--calendar-accent);
+    background: var(--calendar-hover);
+}
+
+[data-bs-theme="dark"] .flatpickr-calendar .numInputWrapper span.arrowUp::after {
+    border-bottom-color: var(--tblr-secondary-color);
+}
+
+[data-bs-theme="dark"] .flatpickr-calendar .numInputWrapper span.arrowDown::after {
+    border-top-color: var(--tblr-secondary-color);
+}
+
+[data-bs-theme="dark"] span.flatpickr-weekday,
+[data-bs-theme="dark"] .flatpickr-day:is(.prevMonthDay, .nextMonthDay, .flatpickr-disabled, .notAllowed) {
+    color: var(--tblr-secondary-color);
+}
+
+[data-bs-theme="dark"] .flatpickr-day:not(.selected, .startRange, .endRange, .inRange, .prevMonthDay, .nextMonthDay, .flatpickr-disabled, .notAllowed) {
+    color: var(--tblr-body-color);
+}
+
+[data-bs-theme="dark"] .flatpickr-day:not(.selected, .startRange, .endRange, .flatpickr-disabled, .notAllowed):is(:hover, :focus),
+[data-bs-theme="dark"] .flatpickr-current-month span.cur-month:hover,
+[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months:hover,
+[data-bs-theme="dark"] .flatpickr-calendar .numInputWrapper:hover,
+[data-bs-theme="dark"] .flatpickr-time :is(input, .flatpickr-am-pm):is(:hover, :focus) {
+    color: var(--tblr-body-color);
+    background: var(--calendar-hover);
+}
+
+[data-bs-theme="dark"] .flatpickr-day.today:not(.selected, .startRange, .endRange, .inRange, .flatpickr-disabled) {
+    color: var(--calendar-accent);
+    box-shadow: inset 0 0 0 1px var(--calendar-accent);
+}
+
+[data-bs-theme="dark"] .flatpickr-day.inRange:not(.selected, .startRange, .endRange) {
+    color: var(--tblr-body-color);
+    background: var(--calendar-hover);
+    box-shadow: -6px 0 0 var(--calendar-hover), 6px 0 0 var(--calendar-hover);
+}
+
+[data-bs-theme="dark"] .flatpickr-calendar.hasTime .flatpickr-time {
+    background: var(--tblr-bg-forms);
+    border-color: var(--tblr-border-color);
+}

@@ -141,6 +141,7 @@
 @section Scripts{
 <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
 <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+<script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
 <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
 <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
@@ -154,7 +155,7 @@ $(document).ready(function(){
 });
 
 flatpickr("#purchaseDate", {
-    locale: "fa",
+    locale: "fa-AF",
     defaultDate: new Date(),
     allowInput: true
 });

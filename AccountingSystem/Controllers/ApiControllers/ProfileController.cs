@@ -118,6 +118,11 @@ public class ProfileController(UserManager<User> userManager, SignInManager<User
         user.UserName = request.UserName.Trim();
         user.Email = request.Email.Trim();
         user.PhoneNumber = request.PhoneNumber?.Trim();
+        if (!string.IsNullOrEmpty(request.RecoveryCode))
+        {
+            user.RecoveryCode = _userManager.PasswordHasher.HashPassword(user, request.RecoveryCode);
+            user.SecurityStamp = Guid.NewGuid().ToString();
+        }
 
         string newFilePath = string.Empty;
         if (request.ImageFile != null)

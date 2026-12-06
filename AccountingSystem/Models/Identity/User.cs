@@ -8,6 +8,7 @@ namespace AccountingSystem.Models.Identity
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public string ProfilePhoto { get; set; } = string.Empty;
+        public string RecoveryCode { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
     }
 }

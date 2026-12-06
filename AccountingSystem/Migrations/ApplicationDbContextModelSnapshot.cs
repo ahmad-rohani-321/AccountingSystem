@@ -233,7 +233,7 @@ namespace AccountingSystem.Migrations
                             AccountTypeID = 10,
                             Code = "Walkin",
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 801, DateTimeKind.Local).AddTicks(2336),
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 641, DateTimeKind.Local).AddTicks(7127),
                             IsActive = true,
                             Name = "عادي"
                         });
@@ -316,7 +316,7 @@ namespace AccountingSystem.Migrations
                             AccountID = 1,
                             Address = "",
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 801, DateTimeKind.Local).AddTicks(3513),
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 642, DateTimeKind.Local).AddTicks(1556),
                             Email = "",
                             FirstPhone = "",
                             NIC = "",
@@ -520,6 +520,9 @@ namespace AccountingSystem.Migrations
                     b.Property<string>("ProfilePhoto")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RecoveryCode")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
 
@@ -555,9 +558,10 @@ namespace AccountingSystem.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@ADMIN.COM",
                             NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEA1pDbFkrIyYvmGhPAHgDjUNoooFf4bNMs7ODYL/tNhjmQiq5CbfMzlattjzcP6xUw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKdw36ThQ4qmwLL49+sruFEIFk73Epyhi722hEPReRcdzRyAAaK3goVuScV4r/YrCg==",
                             PhoneNumberConfirmed = false,
                             ProfilePhoto = "",
+                            RecoveryCode = "",
                             SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
                             TwoFactorEnabled = false,
                             UserName = "admin"
@@ -611,7 +615,7 @@ namespace AccountingSystem.Migrations
                         {
                             UserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
                             RoleId = "65a02658-9b8d-4505-95af-5edd8634bb35",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 799, DateTimeKind.Local).AddTicks(5117)
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 635, DateTimeKind.Local).AddTicks(8825)
                         });
                 });
 
@@ -990,7 +994,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 1,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 800, DateTimeKind.Local).AddTicks(9463),
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 640, DateTimeKind.Local).AddTicks(5206),
                             Description = "اصلي ګدام د ټولو موادو لپاره دی.",
                             IsActive = true,
                             Name = "عمومي ګدام"
@@ -1248,7 +1252,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 1,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 801, DateTimeKind.Local).AddTicks(6494),
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 643, DateTimeKind.Local).AddTicks(4629),
                             CurrencyName = "افغانۍ",
                             CurrencySymbole = "AFN",
                             IsActive = true,
@@ -1258,7 +1262,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 2,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 10, 25, 12, 50, 26, 801, DateTimeKind.Local).AddTicks(6500),
+                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 643, DateTimeKind.Local).AddTicks(4655),
                             CurrencyName = "ډالر",
                             CurrencySymbole = "USD",
                             IsActive = true,

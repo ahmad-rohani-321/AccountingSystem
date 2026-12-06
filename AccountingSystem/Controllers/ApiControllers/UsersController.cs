@@ -115,6 +115,7 @@ public class UsersController(UserManager<User> userManager, RoleManager<Role> ro
             IsActive = true,
             ProfilePhoto = string.Empty
         };
+        user.RecoveryCode = _userManager.PasswordHasher.HashPassword(user, request.RecoveryCode);
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
@@ -168,6 +169,7 @@ public class UsersController(UserManager<User> userManager, RoleManager<Role> ro
                 user.PhoneNumber,
                 user.ProfilePhoto,
                 user.IsActive,
+                HasRecoveryCode = !string.IsNullOrEmpty(user.RecoveryCode),
                 Role = roles.FirstOrDefault() ?? string.Empty
             });
         }
