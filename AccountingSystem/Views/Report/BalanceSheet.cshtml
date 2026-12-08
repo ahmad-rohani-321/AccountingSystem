@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "بیلانس شیټ";
+    ViewData["Reports"] = "active";
+    ViewData["BalanceSheetReports"] = "active";
+}
+
+@section Styles {
+    <link href="~/lib/tom-select/dist/css/tom-select.bootstrap5.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/flatpickr.min.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/themes/soft-card.css" rel="stylesheet" />
+    <style>
+        @@media print {
+            #balanceSheetReport {
+                --tblr-body-color: #212529;
+                --tblr-bg-surface: #fff;
+                --tblr-border-color: #ced4da;
+                color: var(--tblr-body-color);
+            }
+            #balanceSheetReport .card-header { break-after: avoid; }
+            #balanceSheetReport .card-body tr { break-inside: avoid; }
+            #balanceSheetReport .table-responsive { overflow: visible; }
+        }
+    </style>
+}
+
+<div id="balanceSheetReport">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <div class="d-flex flex-wrap gap-2 d-print-none">
+            <button class="btn btn-outline-secondary" type="button" id="balancePrint" disabled>چاپ / PDF</button>
+            <button class="btn btn-outline-secondary" type="button" id="balanceExcel" disabled>Excel</button>
+        </div>
+    </div>
+    <div class="card mb-3 d-print-none">
+        <form id="balanceFilters" class="card-body row g-3 align-items-end" data-url="@Url.Action("GetBalanceSheet", "Reports")">
+            <div class="col-12 col-md">
+                <label class="form-label" for="balancePeriod">موده</label>
+                <select class="form-select" id="balancePeriod">
+                    <option value="today">نن</option>
+                    <option value="week">دا اونۍ</option>
+                    <option value="month">دا میاشت</option>
+                    <option value="year">دا کال</option>
+                    <option value="sixMonths">تېرې ۶ میاشتې</option>
+                    <option value="date">ځانګړې نېټه</option>
+                    <option value="custom">د نېټو محدوده</option>
+                </select>
+            </div>
+            <div class="col-12 col-md">
+                <label class="form-label" for="balanceCurrency">د راپور اسعار</label>
+                <select class="form-select" id="balanceCurrency"><option value="">اصلي اسعار</option></select>
+            </div>
+            <div class="col-12 col-md d-none" id="balanceFromField">
+                <label class="form-label" for="balanceFrom">له نېټې</label>
+                <input class="form-control" id="balanceFrom" dir="ltr" />
+            </div>
+            <div class="col-12 col-md d-none" id="balanceToField">
+                <label class="form-label" for="balanceTo">تر نېټې</label>
+                <input class="form-control" id="balanceTo" dir="ltr" />
+            </div>
+        </form>
+    </div>
+    <div id="balanceStatus" class="mb-3" role="status" aria-live="polite"></div>
+    <div id="balanceResults" class="d-none">
+        <div class="d-none d-print-block">
+            <p id="balanceSnapshotDates" class="text-secondary"></p>
+            <div id="balanceEquation" class="alert"></div>
+            <ul id="balanceWarnings" class="alert alert-warning list-unstyled"></ul>
+        </div>
+        <div id="balanceSummary" class="row row-cards mb-3"></div>
+        <div id="balanceDetails" class="row row-cards mb-3"></div>
+        <div class="card d-print-none">
+            <div class="card-header"><h3 class="card-title">د مالي حالت پرتله</h3></div>
+            <div class="card-body"><div id="balanceChart"></div></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
+    <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
+    <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+    <script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
+    <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
+    <script src="~/lib/tabler/dist/libs/apexcharts/dist/apexcharts.min.js"></script>
+    <script src="~/js/balance-sheet.js" asp-append-version="true"></script>
+}

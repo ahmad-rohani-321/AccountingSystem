@@ -9,7 +9,7 @@ namespace AccountingSystem.Controllers.ApiControllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class ReportsController(ApplicationDbContext context) : ControllerBase
+    public partial class ReportsController(ApplicationDbContext context) : ControllerBase
     {
         private readonly ApplicationDbContext _context = context;
 

@@ -494,7 +494,9 @@
 
                         }
 
-                        $("<button>").addClass("btn btn-sm btn-success ms-2 btn-print-sale").attr("data-id", sale.saleId).attr("type", "button").attr("title", "چاپ")
+                        $("<a>").addClass("btn btn-sm btn-success ms-2")
+                            .attr("href", "/Sale/Invoice?" + $.param({ saleId: sale.saleId, print: true }))
+                            .attr("target", "_blank").attr("rel", "noopener").attr("title", "چاپ").attr("aria-label", "چاپ")
                             .append($("<i>").addClass("fas fa-print")).appendTo(actions);
 
                 

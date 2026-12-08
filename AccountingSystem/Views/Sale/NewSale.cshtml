@@ -16,9 +16,12 @@
         <form id="newSaleForm">
             <div class="card-header d-flex align-items-center">
                 <h3 class="h3 mb-0">@ViewData["title"]</h3>
-                <div class="d-flex gap-2 ms-auto">
+                <div class="d-flex flex-wrap gap-2 ms-auto">
                     <button type="submit" class="btn btn-primary" id="saveSaleButton">
                         <i class="fas fa-save me-2"></i> ثبت
+                    </button>
+                    <button type="submit" class="btn btn-outline-primary" id="saveAndPrintSaleButton">
+                        <i class="fas fa-print me-2"></i> ثبت او چاپ
                     </button>
                     <button type="reset" class="btn btn-outline-secondary" id="backButton">
                         <i class="fa-solid fa-eraser me-2"></i> فورم پاک
@@ -613,10 +616,12 @@
                 errorMessage: "که بانک/تجرئ انتخاب سوې وي، رسید مبلغ ضروري دی"
             }]);
         formValidator.onSuccess(async function(event) {
-            if (!event) {
+            var submitButtons = $("#saveSaleButton, #saveAndPrintSaleButton");
+            if (!event || submitButtons.first().prop("disabled")) {
                 return;
             }
 
+            var printInvoice = event.submitter?.id === "saveAndPrintSaleButton";
             var currentDate = moment.from($("#saleDate").val(), 'fa', 'YYYY/MM/DD').format("YYYY-MM-DD");
             var data = {
                 isHolded: $("#checkHold")[0].checked,
@@ -643,18 +648,26 @@
                     };
                 }).get()
             };
+            submitButtons.prop("disabled", true);
             $.ajax({
                 url: "/api/Sale/SaveNewSale",
                 type: "POST",
                 data: JSON.stringify(data),
                 contentType: "application/json",
-                success: function() {
+                success: function(result) {
+                    if (printInvoice) {
+                        window.location.assign("/Sale/Invoice?" + $.param({ saleId: result.saleId, print: true, newSale: true }));
+                        return;
+                    }
                     showToast("success", "نوې فروش ثبت سو");
                     $("#newSaleForm")[0].reset();
                 },
                 error: function(xhr) {
                     showToast("warning", xhr.responseText);
                     console.error(xhr.responseText);
+                },
+                complete: function() {
+                    submitButtons.prop("disabled", false);
                 }
             });
         });

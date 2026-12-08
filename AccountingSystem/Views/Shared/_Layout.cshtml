@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ps-AF" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
@@ -269,6 +269,51 @@
                                         د حسابونو بلانس ډشبورډ
                                     </a>
                                 </li>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item @ViewData["BalanceSheetReports"]" asp-controller="Report" asp-action="BalanceSheet">
+                                            <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+                                            بیلانس شیټ
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["StockCardReports"]" asp-controller="Report" asp-action="StockCard">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            د جنس د موجودۍ کارت
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["WarehouseActivityReports"]" asp-controller="Report" asp-action="WarehouseActivity">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            د ګدام فعالیت
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["PaymentRegisterReports"]" asp-controller="Report" asp-action="PaymentRegister">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            د تادیاتو راپور
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["CreditTradesReports"]" asp-controller="Report" asp-action="CreditTrades">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            پور خرید او فروش
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["AccountStatementReports"]" asp-controller="Report" asp-action="AccountStatement">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            د حساب صورت
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @ViewData["ItemTradeHistoryReports"]" asp-controller="Report" asp-action="ItemTradeHistory">
+                                            <i class="fa-solid fa-clipboard-list me-2"></i>
+                                            د اجناسو خرید او فروش تاریخچه
+                                        </a>
+                                    </li>
+                                }
                             </ul>
 
                         </li>

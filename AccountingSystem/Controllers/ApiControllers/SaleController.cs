@@ -1,4 +1,4 @@
-﻿using AccountingSystem.Data;
+using AccountingSystem.Data;
 using AccountingSystem.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -320,7 +320,7 @@ public class SaleController(ApplicationDbContext context, IHttpContextAccessor a
                 });
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-                return Ok();
+                return Ok(new { SaleId = sale.Entity.ID });
             }
             catch (System.Exception ex)
             {

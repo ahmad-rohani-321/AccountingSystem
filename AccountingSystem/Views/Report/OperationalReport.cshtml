@@ -1,0 +1,251 @@
+@model string
+@{
+    var report = ViewContext.RouteData.Values["action"]?.ToString();
+    var stock = report is "StockCard" or "WarehouseActivity" or "ItemTradeHistory";
+    var trading = report is "CreditTrades" or "AccountStatement" or "ItemTradeHistory";
+    var payments = report == "PaymentRegister";
+    var documentType = report is "CreditTrades" or "ItemTradeHistory";
+    ViewData["Title"] = Model;
+    ViewData["Reports"] = "active";
+    ViewData[$"{report}Reports"] = "active";
+}
+
+@section Styles {
+    <link href="~/lib/tom-select/dist/css/tom-select.bootstrap5.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/flatpickr.min.css" rel="stylesheet" />
+    <link href="~/lib/flatpickr-jalali-support/dist/themes/soft-card.css" rel="stylesheet" />
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">@Model</h2>
+    @if (report is "CreditTrades" or "AccountStatement")
+    {
+        <div class="text-muted">د خلاصو اسنادو پاتې مبلغ اوسنی دی. ورځې د سند له ثبت څخه شمېرل کېږي.</div>
+    }
+    @if (report == "WarehouseActivity")
+    {
+        <div class="text-muted">د فروش بېرته داخل سوی مقدار کې د اصلاح پر وخت بېرته ګدام ته اچول سوی مقدار هم شامل دی.</div>
+    }
+    @if (report == "ItemTradeHistory")
+    {
+        <div class="text-muted">د اسنادو اوسني جزئیات ښودل کېږي. د واپسي مقدارونه د ګدام په تاریخچه کې کتلای سئ.</div>
+    }
+    @if (payments)
+    {
+        <div class="text-muted">نقدي او بانکي ثبتونه د اسعارو او معاملې د ډول له مخې جلا ښودل کېږي. عمومي رسید او بردګي کې انتقالونه هم شاملېدای شي.</div>
+    }
+</div>
+<form class="card mb-4" id="operationalReportFilters" data-report="@report">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            @if (stock)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="operationalWarehouse">ګدام</label>
+                    <select class="form-select" id="operationalWarehouse"><option value="">@(report == "StockCard" ? "ګدام انتخاب کړئ" : "ټول ګدامونه")</option></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="operationalItem">جنس</label>
+                    <select class="form-select" id="operationalItem"><option value="">@(report == "StockCard" ? "جنس انتخاب کړئ" : "ټول اجناس")</option></select>
+                </div>
+            }
+            @if (trading || payments)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="operationalAccount">حساب</label>
+                    <select class="form-select" id="operationalAccount"><option value="">@(report == "AccountStatement" ? "حساب انتخاب کړئ" : "ټول حسابونه")</option></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="operationalCurrency">اسعار</label>
+                    <select class="form-select" id="operationalCurrency"><option value="">ټول اسعار</option></select>
+                </div>
+            }
+            @if (documentType)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="operationalDocumentType">د سند ډول</label>
+                    <select class="form-select" id="operationalDocumentType">
+                        <option value="all">ټول</option>
+                        <option value="purchase">خرید</option>
+                        <option value="sale">فروش</option>
+                    </select>
+                </div>
+            }
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label class="form-label" for="operationalPeriod">موده</label>
+                <select class="form-select" id="operationalPeriod">
+                    @if (report == "CreditTrades")
+                    {
+                        <option value="all" selected>ټول خلاص اسناد</option>
+                    }
+                    <option value="today">نن</option>
+                    <option value="week">دا اونۍ</option>
+                    <option value="month" selected="@(report != "CreditTrades")">دا میاشت</option>
+                    <option value="sixMonths">شپږ میاشتې</option>
+                    <option value="year">دا کال</option>
+                    <option value="custom">د نېټو ټاکل</option>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 d-none" id="operationalStartField">
+                <label class="form-label" for="operationalStartDate">شروع نېټه</label>
+                <input class="form-control" id="operationalStartDate" dir="ltr" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 d-none" id="operationalEndField">
+                <label class="form-label" for="operationalEndDate">پای نېټه</label>
+                <input class="form-control" id="operationalEndDate" dir="ltr" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary" id="operationalSearch" disabled><i class="fa-solid fa-search me-2"></i>لټون</button>
+            </div>
+        </div>
+    </div>
+</form>
+<div id="operationalStatus" class="text-muted mb-3" role="status" aria-live="polite"></div>
+<div class="row row-cards" id="operationalTables"></div>
+
+@section Scripts {
+    <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
+    <script src="~/lib/flatpickr-jalali-support/dist/flatpickr.min.js"></script>
+    <script src="~/lib/flatpickr-jalali-support/dist/l10n/fa.js"></script>
+    <script src="~/js/flatpickr-fa-af.js" asp-append-version="true"></script>
+    <script src="~/lib/moment-jalali/dist/jalali-moment.browser.js"></script>
+    <script>
+        $(document).ready(function() {
+            var form = $("#operationalReportFilters");
+            var report = form.data("report");
+            var status = $("#operationalStatus");
+            var tables = $("#operationalTables");
+            var search = $("#operationalSearch");
+            var number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+            var request;
+
+            form.find("select").each(function() {
+                new TomSelect(this, { create: false, allowEmptyOption: this.options[0].value === "" });
+            });
+            flatpickr("#operationalStartDate, #operationalEndDate", { locale: "fa-AF", dateFormat: "Y-m-d", defaultDate: new Date(), disableMobile: true });
+
+            $("#operationalPeriod").on("change", function() {
+                $("#operationalStartField, #operationalEndField").toggleClass("d-none", $(this).val() !== "custom");
+            });
+            form.on("submit", function(event) {
+                event.preventDefault();
+                loadReport();
+            });
+
+            $.ajax({
+                url: "/api/Reports/GetOperationalReportFilters/" + encodeURIComponent(report),
+                type: "GET",
+                success: function(result) {
+                    addOptions("#operationalWarehouse", result.warehouses);
+                    addOptions("#operationalItem", result.items);
+                    addOptions("#operationalAccount", result.accounts);
+                    addOptions("#operationalCurrency", result.currencies);
+                    search.prop("disabled", false);
+                    loadReport();
+                },
+                error: function() {
+                    status.text("د راپور د لټون معلومات ترلاسه نه سول.");
+                }
+            });
+
+            function addOptions(selector, options) {
+                if (options && $(selector).length) {
+                    $(selector)[0].tomselect.addOptions(options.map(function(item) {
+                        return { value: String(item.id), text: item.name };
+                    }));
+                }
+            }
+
+            function toGregorianDate(value) {
+                var date = moment(value, "jYYYY-jMM-jDD", true);
+                return date.isValid() ? date.locale("en").format("YYYY-MM-DD") : "";
+            }
+
+            function loadReport() {
+                if (request) {
+                    request.abort();
+                }
+                tables.empty();
+                var data = { period: $("#operationalPeriod").val() };
+                var filters = {
+                    warehouseId: "#operationalWarehouse",
+                    itemId: "#operationalItem",
+                    accountId: "#operationalAccount",
+                    currencyId: "#operationalCurrency",
+                    documentType: "#operationalDocumentType"
+                };
+                Object.keys(filters).forEach(function(key) {
+                    var value = $(filters[key]).val();
+                    if (value) {
+                        data[key] = value;
+                    }
+                });
+
+                if (report === "StockCard" && (!data.warehouseId || !data.itemId)) {
+                    status.text("ګدام او جنس انتخاب کړئ.");
+                    return;
+                }
+                if (report === "AccountStatement" && !data.accountId) {
+                    status.text("حساب انتخاب کړئ.");
+                    return;
+                }
+                if (data.period === "custom") {
+                    data.startDate = toGregorianDate($("#operationalStartDate").val());
+                    data.endDate = toGregorianDate($("#operationalEndDate").val());
+                    if (!data.startDate || !data.endDate || data.startDate > data.endDate) {
+                        status.text("صحیح شروع او پای نېټه انتخاب کړئ.");
+                        return;
+                    }
+                }
+
+                status.text("راپور چمتو کېږي…");
+                request = $.ajax({
+                    url: "/api/Reports/GetOperationalReport/" + encodeURIComponent(report),
+                    type: "GET",
+                    data: $.param(data, true),
+                    success: function(result) {
+                        status.empty();
+                        result.tables.forEach(renderTable);
+                    },
+                    error: function(response, requestStatus) {
+                        if (requestStatus !== "abort") {
+                            status.text(response.status === 400 && !response.responseJSON
+                                ? response.responseText : "راپور ترلاسه نه سو.");
+                        }
+                    }
+                });
+            }
+
+            function renderTable(result) {
+                var card = $("<div>").addClass("card");
+                $("<div>").addClass("card-header").append($("<h3>").addClass("card-title").text(result.title)).appendTo(card);
+                var table = $("<table>").addClass("table table-hover table-vcenter mb-0");
+                $("<div>").addClass("table-responsive").append(table).appendTo(card);
+                var header = $("<tr>");
+                result.columns.forEach(function(column) {
+                    $("<th>").attr("scope", "col").text(column).appendTo(header);
+                });
+                $("<thead>").append(header).appendTo(table);
+                var body = $("<tbody>").appendTo(table);
+                if (!result.rows.length) {
+                    $("<tr>").append($("<td>").attr("colspan", result.columns.length)
+                        .addClass("text-center text-muted").text("معلومات نسته")).appendTo(body);
+                }
+                result.rows.forEach(function(row) {
+                    var tableRow = $("<tr>");
+                    row.forEach(function(value, index) {
+                        if (typeof value === "number") {
+                            value = result.columns[index] === "شمېره" ? String(value) : number.format(value);
+                        }
+                        else if (typeof value === "string" && result.columns[index] === "نېټه") {
+                            value = moment(value.slice(0, 10), "YYYY-MM-DD").locale("en").format("jYYYY-jMM-jDD");
+                        }
+                        $("<td>").text(value ?? "—").appendTo(tableRow);
+                    });
+                    body.append(tableRow);
+                });
+                $("<div>").addClass("col-12").append(card).appendTo(tables);
+            }
+        });
+    </script>
+}
