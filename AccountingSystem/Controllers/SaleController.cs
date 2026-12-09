@@ -37,6 +37,17 @@ namespace AccountingSystem.Controllers
                 return NotFound("فروش ونه موندل سو");
             }
 
+            invoice.Company = await context.Settings.AsNoTracking()
+                .OrderBy(x => x.ID)
+                .Select(x => new CompanyInformationViewModel()
+                {
+                    Name = x.Name,
+                    Address = x.Address,
+                    FirstPhone = x.FirstPhone,
+                    SecondPhone = x.SecondPhone,
+                    Logo = x.Logo
+                }).FirstOrDefaultAsync(cancellationToken);
+
             var items = await context.SalesDetails.AsNoTracking()
                 .Where(x => x.SaleID == saleId)
                 .OrderBy(x => x.ID)

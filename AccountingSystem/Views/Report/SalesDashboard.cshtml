@@ -8,7 +8,6 @@
     <link href="~/lib/flatpickr-jalali-support/dist/flatpickr.min.css" rel="stylesheet" />
     <link href="~/lib/flatpickr-jalali-support/dist/themes/soft-card.css" rel="stylesheet" />
     <style>
-        .sales-dashboard .card { border-radius: 14px; box-shadow: 0 3px 16px rgba(24, 36, 51, .035); }
         .sales-dashboard .summary-value { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
         .sales-dashboard .dashboard-table td, .sales-dashboard .dashboard-table th { padding: .8rem 1rem; }
         .sales-dashboard .dashboard-table td { vertical-align: middle; }
@@ -59,11 +58,12 @@
             flatpickr("#reportStartDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
             flatpickr("#reportEndDate", { locale: "fa-AF", defaultDate: new Date(), allowInput: true });
             var chart = new ApexCharts(document.querySelector("#reportSalesChart"), {
-                chart: { type: "bar", height: 285, fontFamily: "inherit", toolbar: { show: false } },
+                ...getApplicationChartTheme(),
+                chart: { type: "bar", height: 285, fontFamily: "inherit", background: "transparent", toolbar: { show: false } },
                 series: [{ name: "فروشونه", data: [] }], dataLabels: { enabled: false }, noData: { text: "معلومات نسته" },
                 xaxis: { type: "category" }, yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
             });
-            var chartReady = chart.render();
+            var chartReady = renderApplicationChart(chart);
             loadDashboard();
             $("#reportPeriod").on("change", function() {
                 var custom = $(this).val() === "custom";

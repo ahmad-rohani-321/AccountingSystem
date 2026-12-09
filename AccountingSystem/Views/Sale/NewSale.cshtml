@@ -121,8 +121,8 @@
                 <button type="button" class="btn btn-sm mb-2 btn-primary" id="addNewRowButton">
                     <i class="fas fa-plus"></i>
                 </button>
-                <div class="row">
-                    <table class="table table-bordered table-responsive table-hover">
+                <div class="table-responsive app-editor-table" tabindex="0" role="region" aria-label="د اجناسو جدول">
+                    <table class="table table-bordered table-hover mb-0">
                         <thead>
                             <tr>
                                 <th>جنس</th>
@@ -312,6 +312,7 @@
             itemCell.appendTo(newRow);
             var itemsSelect = $("<select>").addClass("form-control items-select").appendTo(itemCell);
             var itemsTomSelect = new TomSelect(itemsSelect[0], {
+                dropdownParent: "body",
                 valueField: "id",
                 labelField: "name",
                 searchField: "name"
@@ -338,6 +339,7 @@
 
             var unitsSelect = $("<select>").addClass("form-control units-select").attr("name", "unitId").appendTo(unitCell);
             var unitsTomSelect = new TomSelect(unitsSelect[0], {
+                dropdownParent: "body",
                 valueField: "id",
                 labelField: "subUnitName",
                 searchField: "subUnitName"
@@ -414,6 +416,7 @@
             stockCell.appendTo(newRow);
             var stocksList = $("<select>").addClass("form-control stock-select").appendTo(stockCell);
             var stocksTomList = new TomSelect(stocksList[0], {
+                dropdownParent: "body",
                 valueField: "id",
                 labelField: "name",
                 searchField: "name"
@@ -524,6 +527,7 @@
             formValidator.removeField(controltotalprice[0]);
             formValidator.removeField(stockselect[0]);
 
+            destroyApplicationSelects(row[0]);
             row.remove();
 
             CalculateSaleTotal();
@@ -686,6 +690,7 @@
                     formValidator.removeField(row.find('.stock-select')[0]);
                 });
 
+                destroyApplicationSelects(document.getElementById("saleItemsTableBody"));
                 $("#saleItemsTableBody").empty();
                 $(form).find("input:not([type='checkbox']), textarea").val("");
                 personAccount.clear();

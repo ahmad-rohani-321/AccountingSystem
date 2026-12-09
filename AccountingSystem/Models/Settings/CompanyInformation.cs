@@ -1,7 +1,7 @@
 using System;
 using AccountingSystem.Models;
 
-namespace AccountingSystem.Views.Settings;
+namespace AccountingSystem.Models.Settings;
 
 public class CompanyInformation : BaseEntity
 {
@@ -10,5 +10,6 @@ public class CompanyInformation : BaseEntity
     public string FirstPhone { get; set; }
     public string SecondPhone { get; set; }
     public string Email { get; set; }
+    public string Logo { get; set; }
 
 }

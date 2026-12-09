@@ -5,10 +5,9 @@ $(document).ready(function() {
     new TomSelect("#balancePeriod", { create: false, controlInput: null, allowEmptyOption: false });
     var currencySelect = new TomSelect("#balanceCurrency", { create: false, controlInput: null, allowEmptyOption: false });
     var chart = new ApexCharts(document.querySelector("#balanceChart"), {
-        chart: { type: "bar", height: 340, fontFamily: "inherit", toolbar: { show: false } },
-        colors: ["#4299e1", "#2fb344"],
+        ...getApplicationChartTheme(),
+        chart: { type: "bar", height: 340, fontFamily: "inherit", background: "transparent", toolbar: { show: false } },
         dataLabels: { enabled: false },
-        theme: { mode: document.documentElement.dataset.bsTheme || "light" },
         series: [],
         xaxis: { categories: [] },
         yaxis: { labels: { formatter: function(value) { return number.format(value); } } }
@@ -140,13 +139,12 @@ $(document).ready(function() {
         if (open) {
             series.unshift({ name: "پیل", data: opening });
         }
-        chartReady = chartReady || chart.render();
+        chartReady = chartReady || renderApplicationChart(chart);
         chartReady.then(function() {
             if (report !== result) return;
             chart.updateOptions({
                 chart: { height: Math.max(290, chartLabels.length * 34 + 65) },
                 plotOptions: { bar: { horizontal: true } },
-                theme: { mode: document.documentElement.dataset.bsTheme || "light" },
                 xaxis: { categories: chartLabels },
                 series: series
             });

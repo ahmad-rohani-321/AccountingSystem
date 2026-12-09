@@ -6,7 +6,6 @@
 @section Styles {
     <link href="~/lib/tom-select/dist/css/tom-select.bootstrap5.css" rel="stylesheet" />
     <style>
-        .balances-dashboard .card { border-radius: 14px; box-shadow: 0 3px 16px rgba(24, 36, 51, .035); }
         .balances-dashboard .balance-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .balances-dashboard .chart-scroll { height: 480px; overflow: auto; }
         .balances-dashboard #accountBalanceWidgets .card { min-height: 220px; }
@@ -44,13 +43,14 @@
             var accountTypeSelect = new TomSelect("#balanceAccountType", { create: false, controlInput: null, allowEmptyOption: false });
             var accountSelect = new TomSelect("#balanceAccount", { create: false, allowEmptyOption: false });
             var chart = new ApexCharts(document.querySelector("#accountBalancesChart"), {
-                chart: { type: "bar", height: 350, fontFamily: "inherit", toolbar: { show: false } },
+                ...getApplicationChartTheme(),
+                chart: { type: "bar", height: 350, fontFamily: "inherit", background: "transparent", toolbar: { show: false } },
                 plotOptions: { bar: { horizontal: true, barHeight: "70%" } },
                 series: [{ name: "", data: [] }], dataLabels: { enabled: false },
                 xaxis: { labels: { formatter: function(value) { return number.format(value); } } },
                 noData: { text: "معلومات نسته" }, legend: { position: "top" }
             });
-            var chartReady = chart.render();
+            var chartReady = renderApplicationChart(chart);
             loadBalances();
 
             $("#balanceAccountType").on("change", function() {

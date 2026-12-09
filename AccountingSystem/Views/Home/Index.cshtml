@@ -8,10 +8,6 @@
     <link href="~/lib/flatpickr-jalali-support/dist/flatpickr.min.css" rel="stylesheet" />
     <link href="~/lib/flatpickr-jalali-support/dist/themes/soft-card.css" rel="stylesheet" />
     <style>
-        .home-dashboard .card {
-            border-radius: 14px;
-            box-shadow: 0 3px 16px rgba(24, 36, 51, .035);
-        }
         .home-dashboard .card-header {
             min-height: 76px;
             padding: 1.25rem;
@@ -43,11 +39,6 @@
         .home-dashboard .dashboard-table-scroll { max-height: 410px; overflow: auto; }
         .home-dashboard .dashboard-table-scroll thead { position: sticky; top: 0; z-index: 1; }
         .home-dashboard .dashboard-filter { width: 160px; max-width: 100%; }
-        .home-dashboard .ts-wrapper { margin: 0; }
-        .home-dashboard .ts-control, .home-dashboard .ts-dropdown { font-family: inherit; text-align: start; border-radius: 8px; }
-        .home-dashboard .ts-control { background: var(--tblr-bg-surface) !important; color: var(--tblr-body-color); border-color: var(--tblr-border-color); }
-        .home-dashboard .ts-dropdown, .home-dashboard .ts-dropdown .option { background: var(--tblr-bg-surface) !important; color: var(--tblr-body-color); }
-        .home-dashboard .ts-dropdown .active { background: var(--tblr-bg-surface-secondary) !important; }
         .home-dashboard .chart-total { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
         .home-dashboard #salesChartStatus { min-height: 1.25rem; font-size: .8rem; }
         .home-dashboard .seller-name { min-width: 0; overflow-wrap: anywhere; }
@@ -62,15 +53,25 @@
 }
 
 <div class="home-dashboard">
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <header class="workspace-overview mb-4">
         <div>
-            <h2 class="mb-1">د سوداګرۍ عمومي کتنه</h2>
-            <div class="text-muted">د فروش، اجناسو او اسعارو لنډ معلومات</div>
+            <div class="workspace-date mb-2">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                <bdi id="dashboardDate" dir="ltr"></bdi>
+            </div>
+            <h1 class="mb-0">د سوداګرۍ عمومي کتنه</h1>
         </div>
-        <div class="text-muted small"><i class="fa-regular fa-calendar me-2"></i><span id="dashboardDate"></span></div>
-    </div>
-<div class="row row-deck row-cards">
-    <div class="col-6 col-md-4 col-xl">
+        <div class="workspace-overview-actions d-flex flex-wrap gap-2">
+            <a class="btn workspace-action-primary" asp-controller="Sale" asp-action="NewSale">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> نوی فروش
+            </a>
+            <a class="btn workspace-action-secondary" asp-controller="Purchase" asp-action="NewPurchase">
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> نوی خرید
+            </a>
+        </div>
+    </header>
+<div class="workspace-metrics mb-4">
+    <div class="workspace-metric">
         <div class="card summary-card" style="--summary-color: var(--tblr-blue)">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -83,7 +84,7 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+    <div class="workspace-metric">
         <div class="card summary-card" style="--summary-color: var(--tblr-green)">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -96,7 +97,7 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+    <div class="workspace-metric">
         <div class="card summary-card" style="--summary-color: var(--tblr-azure)">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -109,7 +110,7 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+    <div class="workspace-metric">
         <div class="card summary-card" style="--summary-color: var(--tblr-yellow)">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -122,7 +123,7 @@
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+    <div class="workspace-metric">
         <div class="card summary-card" style="--summary-color: var(--tblr-red)">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -135,6 +136,8 @@
             </div>
         </div>
     </div>
+</div>
+<div class="row row-deck row-cards">
     <div class="col-12 col-lg-4">
         <div class="card">
             <div class="card-header">
@@ -155,7 +158,6 @@
     <div class="col-12 col-lg-8">
         <div class="card">
             <div class="card-header justify-content-between">
-                <div><h3 class="card-title">د فروش بهیر</h3><div class="text-muted dashboard-subtitle">Sprint velocity</div></div>
                 <div class="dashboard-filter">
                     <label class="visually-hidden" for="salesPeriod">موده</label>
                     <select id="salesPeriod" class="form-select"><option value="today" selected>نن</option><option value="week">دا اونۍ</option><option value="month">دا میاشت</option><option value="sixMonths">شپږ میاشتې</option><option value="year">دا کال</option><option value="custom">د نېټو ټاکل</option></select>
@@ -261,18 +263,17 @@
             new TomSelect("#salesPeriod", { create: false, controlInput: null, allowEmptyOption: false });
             new TomSelect("#itemsPeriod", { create: false, controlInput: null, allowEmptyOption: false });
             salesChart = new ApexCharts(document.querySelector("#chart-sprint-velocity"), {
-                chart: { type: "bar", height: 285, fontFamily: "inherit", toolbar: { show: false } },
+                ...getApplicationChartTheme(),
+                chart: { type: "bar", height: 285, fontFamily: "inherit", background: "transparent", toolbar: { show: false } },
                 series: [],
-                colors: ["#206bc4"],
                 plotOptions: { bar: { columnWidth: "42%", borderRadius: 4 } },
                 dataLabels: { enabled: false },
-                grid: { strokeDashArray: 4, borderColor: "rgba(98, 105, 118, .15)" },
+                grid: { ...getApplicationChartTheme().grid, strokeDashArray: 4 },
                 xaxis: { type: "category", axisBorder: { show: false }, axisTicks: { show: false }, tickAmount: 6 },
                 yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 },
                 noData: { text: "معلومات نسته" },
-                theme: { mode: globalTheme || "light" }
             });
-            salesChart.render().then(function() { loadSalesAnalytics(); });
+            renderApplicationChart(salesChart).then(function() { loadSalesAnalytics(); });
             loadSummaryCounts();
             loadActiveCurrencies();
             loadCurrencyPrices();

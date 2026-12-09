@@ -2,6 +2,7 @@ namespace AccountingSystem.ViewModels
 {
     public class SaleInvoiceViewModel
     {
+        public CompanyInformationViewModel Company { get; set; }
         public int SaleNo { get; set; }
         public DateTime SaleDate { get; set; }
         public string CustomerName { get; set; }

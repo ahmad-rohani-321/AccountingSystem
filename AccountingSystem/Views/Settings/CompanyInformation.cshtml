@@ -1,0 +1,188 @@
+@{
+    ViewData["Title"] = "د شرکت معلومات";
+    ViewData["settings"] = "active";
+    ViewData["CompanyInformationSettings"] = "active";
+}
+
+<div class="row row-cards">
+    <div class="col-12 col-lg-8">
+        <form class="card" id="companyInformationForm">
+            @Html.AntiForgeryToken()
+            <div class="card-header">
+                <h3 class="card-title">د شرکت معلومات</h3>
+            </div>
+            <fieldset class="card-body" id="companyInformationFields" disabled>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label required" for="companyName">د شرکت نوم</label>
+                        <input type="text" class="form-control" id="companyName" maxlength="200" autocomplete="organization" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="companyAddress">پته</label>
+                        <textarea class="form-control" id="companyAddress" rows="3" maxlength="500" autocomplete="street-address"></textarea>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="companyFirstPhone">لومړۍ د اړیکې شمېره</label>
+                        <input type="tel" class="form-control" id="companyFirstPhone" dir="ltr" maxlength="40" autocomplete="tel" />
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="companySecondPhone">دوهمه د اړیکې شمېره</label>
+                        <input type="tel" class="form-control" id="companySecondPhone" dir="ltr" maxlength="40" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="companyEmail">ایمېل</label>
+                        <input type="email" class="form-control" id="companyEmail" dir="ltr" maxlength="254" autocomplete="email" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="companyLogo">د شرکت لوګو</label>
+                        <img id="companyLogoPreview" class="avatar avatar-xl company-logo-background border mb-2 d-none" alt="د شرکت لوګو" style="object-fit: contain" />
+                        <input type="file" class="form-control" id="companyLogo" accept="image/png,image/jpeg" />
+                        <small class="form-hint">PNG یا JPEG، تر ۱ مېګابایټ پورې.</small>
+                        <label class="form-check mt-2 d-none" id="removeCompanyLogoField">
+                            <input type="checkbox" class="form-check-input" id="removeCompanyLogo" />
+                            <span class="form-check-label">اوسنی لوګو لیرې کړئ</span>
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary" id="btnSaveCompanyInformation" disabled>
+                    <i class="fas fa-save me-2"></i> ثبت
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            var form = $("#companyInformationForm");
+            var submitButton = $("#btnSaveCompanyInformation");
+            var logoInput = $("#companyLogo");
+            var removeLogo = $("#removeCompanyLogo");
+            var savedLogo;
+            var pendingLogo;
+            var logoReader;
+
+            function showLogo(logo) {
+                $("#companyLogoPreview").attr("src", logo || null).toggleClass("d-none", !logo);
+            }
+
+            logoInput.on("change", function() {
+                if (logoReader && logoReader.readyState === FileReader.LOADING) {
+                    logoReader.abort();
+                }
+
+                pendingLogo = null;
+                removeLogo.prop("checked", false);
+                showLogo(savedLogo);
+                var file = this.files[0];
+                if (!file) {
+                    return;
+                }
+                if (!["image/png", "image/jpeg"].includes(file.type) || file.size === 0 || file.size > 1024 * 1024) {
+                    this.value = "";
+                    showToast("warning", "د لوګو لپاره تر ۱ مېګابایټ پورې PNG یا JPEG انځور انتخاب کړئ.");
+                    return;
+                }
+
+                logoReader = new FileReader();
+                logoReader.onload = function() {
+                    pendingLogo = logoReader.result;
+                    showLogo(pendingLogo);
+                };
+                logoReader.onerror = function() {
+                    logoInput.val("");
+                    showToast("warning", "د لوګو انځور لوستل نه سو.");
+                };
+                logoReader.readAsDataURL(file);
+            });
+
+            removeLogo.on("change", function() {
+                if (logoReader && logoReader.readyState === FileReader.LOADING) {
+                    logoReader.abort();
+                }
+                pendingLogo = null;
+                logoInput.val("");
+                showLogo(this.checked ? null : savedLogo);
+            });
+
+            $.ajax({
+                url: "/api/CompanySettings/GetCompanyInformation",
+                type: "GET",
+                success: function(data) {
+                    $("#companyName").val(data.name);
+                    $("#companyAddress").val(data.address);
+                    $("#companyFirstPhone").val(data.firstPhone);
+                    $("#companySecondPhone").val(data.secondPhone);
+                    $("#companyEmail").val(data.email);
+                    savedLogo = data.logo;
+                    showLogo(savedLogo);
+                    $("#removeCompanyLogoField").toggleClass("d-none", !savedLogo);
+                    $("#companyInformationFields, #btnSaveCompanyInformation").prop("disabled", false);
+                },
+                error: function() {
+                    showToast("warning", "د شرکت معلومات ترلاسه نه سول.");
+                }
+            });
+
+            var companyInformationValidator = new JustValidate("#companyInformationForm");
+            companyInformationValidator
+            .addField("#companyName", [
+                { rule: "required", errorMessage: "د شرکت نوم اړین دی." }
+            ])
+            .addField("#companyEmail", [{
+                validator: function() { return $("#companyEmail")[0].validity.valid; },
+                errorMessage: "صحیح ایمېل ولیکئ."
+            }]);
+            companyInformationValidator.onSuccess(function(event) {
+                event.preventDefault();
+                if (submitButton.prop("disabled")) {
+                    return;
+                }
+
+                if (logoReader && logoReader.readyState === FileReader.LOADING) {
+                    showToast("warning", "د لوګو انځور لا لوستل کېږي.");
+                    return;
+                }
+
+                var data = {
+                    name: $("#companyName").val().trim(),
+                    address: $("#companyAddress").val().trim() || null,
+                    firstPhone: $("#companyFirstPhone").val().trim() || null,
+                    secondPhone: $("#companySecondPhone").val().trim() || null,
+                    email: $("#companyEmail").val().trim() || null,
+                    logo: pendingLogo || null,
+                    removeLogo: removeLogo.is(":checked")
+                };
+                submitButton.add(logoInput).add(removeLogo).prop("disabled", true);
+                $.ajax({
+                    url: "/api/CompanySettings/SaveCompanyInformation",
+                    type: "PUT",
+                    headers: { RequestVerificationToken: form.find("input[name='__RequestVerificationToken']").val() },
+                    data: JSON.stringify(data),
+                    contentType: "application/json",
+                    success: function() {
+                        savedLogo = data.removeLogo ? null : data.logo || savedLogo;
+                        pendingLogo = null;
+                        logoInput.val("");
+                        removeLogo.prop("checked", false);
+                        $("#removeCompanyLogoField").toggleClass("d-none", !savedLogo);
+                        showLogo(savedLogo);
+                        showToast("success", "د شرکت معلومات په بریالیتوب سره ثبت سول.");
+                    },
+                    error: function(response) {
+                        var errors = response.responseJSON?.errors;
+                        var message = errors ? Object.values(errors).flat()[0] : response.responseText;
+                        showToast("warning", message || "د شرکت معلومات ثبت نه سول.");
+                    },
+                    complete: function() {
+                        submitButton.add(logoInput).add(removeLogo).prop("disabled", false);
+                    }
+                });
+            });
+        });
+    </script>
+}

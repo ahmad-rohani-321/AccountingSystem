@@ -2,6 +2,9 @@
 @model AccountingSystem.ViewModels.SaleInvoiceViewModel
 @{
     Layout = null;
+    var company = Model.Company;
+    var phones = new[] { company?.FirstPhone, company?.SecondPhone }
+        .Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
     var calendar = new PersianCalendar();
     var date = $"{calendar.GetYear(Model.SaleDate):0000}-{calendar.GetMonth(Model.SaleDate):00}-{calendar.GetDayOfMonth(Model.SaleDate):00}";
     var returnAction = ViewData["NewSale"] is true ? "NewSale" : "Index";
@@ -9,21 +12,28 @@
 }
 
 <!doctype html>
-<html lang="ps-AF" dir="rtl">
+<html lang="ps-AF" dir="rtl" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>د فروش بل @Model.SaleNo</title>
     <link rel="stylesheet" href="~/lib/tabler/dist/css/tabler.rtl.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/application-ui.css" asp-append-version="true" />
+    <script>
+        document.documentElement.dataset.bsTheme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    </script>
     <style>
-        body { background: #f5f7fb; color: #182433; }
+        body { background: var(--tblr-body-bg); color: var(--tblr-body-color); }
         .invoice-page { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
-        .invoice-paper { background: #fff; padding: clamp(1rem, 4vw, 2.5rem); }
-        .invoice-header { padding-bottom: 1.25rem; border-bottom: 2px solid #182433; }
-        .invoice-meta dt { color: #526174; font-weight: 500; }
+        .invoice-paper { background: var(--tblr-bg-surface); padding: clamp(1rem, 4vw, 2.5rem); }
+        .invoice-header { padding-bottom: 1.25rem; border-bottom: 2px solid var(--app-ink); }
+        .invoice-company { border-bottom: 1px solid var(--tblr-border-color); padding-bottom: 1rem; overflow-wrap: anywhere; }
+        .invoice-logo { width: 4.5rem; height: 4.5rem; object-fit: contain; flex-shrink: 0; }
+        .invoice-address { white-space: pre-line; }
+        .invoice-meta dt { color: var(--tblr-secondary-color); font-weight: 500; }
         .invoice-table th, .invoice-table td { padding: .65rem .5rem; }
-        .invoice-table thead th { background: #f5f7fb; color: #182433; }
+        .invoice-table thead th { background: var(--tblr-bg-surface-tertiary); color: var(--app-ink); }
         .invoice-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .invoice-totals { max-width: 24rem; margin-inline-start: auto; }
         .invoice-totals dd { margin-bottom: 0; }
@@ -34,14 +44,14 @@
         @@media print {
             body { background: #fff; }
             .invoice-page { max-width: none; margin: 0; padding: 0; }
-            .invoice-paper { padding: 0; border: 0; box-shadow: none; }
+            .invoice-paper { background: #fff; padding: 0; border: 0; box-shadow: none; }
             .invoice-paper .table-responsive { overflow: visible; }
             .invoice-table thead { display: table-header-group; }
-            .invoice-table tr, .invoice-totals { break-inside: avoid; }
+            .invoice-company, .invoice-table tr, .invoice-totals { break-inside: avoid; }
         }
     </style>
 </head>
-<body>
+<body class="app-invoice">
     <main class="invoice-page">
         <div class="d-flex flex-wrap gap-2 justify-content-end mb-3 d-print-none">
             <a class="btn btn-outline-secondary" asp-controller="Sale" asp-action="@returnAction">بېرته</a>
@@ -49,6 +59,36 @@
         </div>
 
         <article class="card invoice-paper">
+            @if (company != null && (!string.IsNullOrWhiteSpace(company.Name) ||
+                !string.IsNullOrWhiteSpace(company.Address) || !string.IsNullOrWhiteSpace(company.Logo) || phones.Length > 0))
+            {
+                <div class="invoice-company d-flex align-items-start gap-3 mb-3">
+                    @if (!string.IsNullOrWhiteSpace(company.Logo))
+                    {
+                        <img class="invoice-logo company-logo-background rounded p-1" src="@company.Logo" alt="د شرکت لوګو" width="72" height="72" />
+                    }
+                    <div>
+                        @if (!string.IsNullOrWhiteSpace(company.Name))
+                        {
+                            <div class="h2 mb-1">@company.Name</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(company.Address))
+                        {
+                            <div class="invoice-address mb-1">@company.Address</div>
+                        }
+                        @if (phones.Length > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <span>د اړیکې شمېرې</span>
+                                @foreach (var phone in phones)
+                                {
+                                    <bdi dir="ltr">@phone</bdi>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
             <header class="invoice-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                 <div>
                     <h1 class="h1 mb-1">د فروش بل</h1>

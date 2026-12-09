@@ -1,0 +1,326 @@
+:root {
+    --app-radius-control: .625rem;
+    --app-radius-panel: 1rem;
+    --app-panel-padding: clamp(1rem, 1.6vw, 1.5rem);
+    --app-shadow-panel: 0 1px 2px rgba(11, 59, 48, .06), 0 5px 18px rgba(11, 59, 48, .055);
+    --app-shadow-overlay: 0 8px 28px rgba(11, 59, 48, .14), 0 2px 5px rgba(11, 59, 48, .07);
+}
+
+@media screen {
+    [data-bs-theme="dark"] {
+        --app-shadow-panel: 0 1px 2px rgba(0, 0, 0, .22), 0 5px 18px rgba(0, 0, 0, .13);
+        --app-shadow-overlay: 0 8px 28px rgba(0, 0, 0, .32), 0 2px 6px rgba(0, 0, 0, .22);
+    }
+
+    .app-shell {
+        min-inline-size: 0;
+        font-size: .9375rem;
+        line-height: 1.6;
+    }
+
+    .app-content {
+        min-inline-size: 0;
+        inline-size: 100%;
+        max-inline-size: 92rem;
+        margin-inline: auto;
+    }
+
+    .app-content .page-body {
+        margin-block: clamp(1rem, 2.5vw, 2rem);
+    }
+
+    .app-content :is(.page-title, h1, .h1, h2, .h2),
+    .app-auth .auth-title {
+        color: var(--app-ink);
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .app-navbar {
+        --tblr-navbar-padding-y: .55rem;
+        box-shadow: var(--app-shadow-panel);
+    }
+
+    .app-navbar > .container-xxl {
+        gap: .5rem 1rem;
+    }
+
+    .app-navbar .navbar-nav {
+        gap: .125rem;
+    }
+
+    .app-navbar .nav-link,
+    .app-navbar .navbar-toggler {
+        min-block-size: 2.5rem;
+        border-radius: var(--app-radius-control);
+    }
+
+    .app-navbar .nav-link {
+        padding-inline: .7rem;
+        font-weight: 600;
+    }
+
+    .app-navbar .nav-link-icon {
+        color: currentColor;
+        opacity: .8;
+    }
+
+    .app-navbar .navbar-toggler {
+        min-inline-size: 2.75rem;
+    }
+
+    .app-navbar .app-user-menu {
+        flex-shrink: 0;
+    }
+
+    .app-navbar .app-user-toggle {
+        padding: .35rem .5rem;
+        border: 1px solid var(--tblr-border-color);
+        background: var(--tblr-bg-surface);
+    }
+
+    .app-navbar .app-user-toggle:hover,
+    .app-navbar .app-user-toggle[aria-expanded="true"] {
+        background: var(--tblr-active-bg);
+    }
+
+    .app-navbar .app-user-toggle .avatar {
+        background-color: var(--tblr-primary-lt);
+        color: var(--tblr-primary);
+    }
+
+    .app-skip-link {
+        z-index: 1100;
+        inset-block-start: .5rem;
+        inset-inline-start: .5rem;
+    }
+
+    .app-content :where(.card),
+    .app-shell .modal-content,
+    .app-auth .auth-card {
+        --tblr-card-border-radius: var(--app-radius-panel);
+        border-radius: var(--app-radius-panel);
+        box-shadow: var(--app-shadow-panel);
+    }
+
+    .app-content .card {
+        --tblr-card-spacer-x: var(--app-panel-padding);
+        --tblr-card-spacer-y: var(--app-panel-padding);
+        --tblr-card-cap-padding-x: var(--app-panel-padding);
+        --tblr-card-cap-padding-y: .875rem;
+        min-inline-size: 0;
+    }
+
+    .app-content .card-header,
+    .app-shell .modal-header {
+        gap: .625rem;
+        border-block-end-color: var(--tblr-border-color);
+    }
+
+    .app-content .card-title,
+    .app-shell .modal-title {
+        color: var(--app-ink);
+        font-weight: 650;
+        line-height: 1.45;
+    }
+
+    .app-content .card-footer,
+    .app-shell .modal-footer {
+        background: var(--tblr-bg-surface-secondary);
+    }
+
+    .app-content .card-footer:last-child {
+        border-end-start-radius: var(--app-radius-panel);
+        border-end-end-radius: var(--app-radius-panel);
+    }
+
+    .app-shell .modal-content,
+    .app-shell .dropdown-menu,
+    .app-shell .ts-dropdown,
+    .app-shell .flatpickr-calendar,
+    .swal2-popup {
+        box-shadow: var(--app-shadow-overlay);
+    }
+
+    .app-shell .dropdown-menu {
+        --tblr-dropdown-border-radius: .75rem;
+        --tblr-dropdown-inner-border-radius: var(--app-radius-control);
+        --tblr-dropdown-padding-x: .3rem;
+        --tblr-dropdown-padding-y: .3rem;
+    }
+
+    .app-shell .dropdown-item {
+        gap: .5rem;
+        border-radius: var(--app-radius-control);
+        white-space: normal;
+    }
+
+    :is(.app-shell, .app-auth, .app-invoice) .btn,
+    :is(.app-shell, .app-auth) :is(.form-control, .form-select, .input-group-text, .ts-control) {
+        --tblr-btn-border-radius: var(--app-radius-control);
+        border-radius: var(--app-radius-control);
+    }
+
+    :is(.app-shell, .app-auth) .input-group > :not(:first-child) {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    :is(.app-shell, .app-auth) .input-group > :not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    :is(.app-shell, .app-auth, .app-invoice) .btn {
+        font-weight: 600;
+        gap: .375rem;
+    }
+
+    :is(.app-shell, .app-auth) .form-label {
+        color: var(--app-ink);
+        line-height: 1.5;
+    }
+
+    .app-shell .badge {
+        border-radius: .5rem;
+        line-height: 1.25;
+    }
+
+    .app-content .table thead th {
+        background: var(--tblr-bg-surface-tertiary);
+        color: var(--tblr-secondary-color);
+        font-weight: 650;
+        letter-spacing: normal;
+        text-transform: none;
+        vertical-align: middle;
+    }
+
+    .app-content .table :is(th, td) {
+        vertical-align: middle;
+    }
+
+    .app-content .table-responsive,
+    .app-content .dt-layout-table,
+    .app-shell .modal .dt-layout-table {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overscroll-behavior-inline: contain;
+    }
+
+    .app-content .dt-layout-table,
+    .app-shell .modal .dt-layout-table {
+        overflow-x: auto;
+    }
+
+    .app-editor-table:focus-visible {
+        outline: 2px solid var(--app-focus);
+        outline-offset: 2px;
+    }
+
+    .app-editor-table .table {
+        min-inline-size: 46rem;
+    }
+
+    .app-content .dt-layout-cell {
+        min-inline-size: 0;
+    }
+
+    .app-content .dt-search {
+        margin-block: .5rem;
+    }
+
+    .app-content .dt-search input {
+        max-inline-size: min(100%, 22rem);
+    }
+
+    .app-auth {
+        background:
+            radial-gradient(ellipse at 75% 0%, rgba(var(--tblr-primary-rgb), .12), transparent 55%),
+            var(--tblr-body-bg);
+    }
+
+    .app-auth .auth-card {
+        border-block-start: 3px solid var(--tblr-primary);
+    }
+
+    .app-auth .auth-card .card-body {
+        padding: clamp(1.25rem, 5vw, 2.5rem);
+    }
+
+    .app-auth .auth-title {
+        font-size: clamp(1.35rem, 4vw, 1.7rem);
+    }
+
+    .app-auth .auth-password-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2.75rem;
+        min-block-size: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--app-radius-control);
+        background: transparent;
+        color: var(--tblr-secondary-color);
+    }
+
+    .app-auth .auth-password-toggle:hover {
+        background: var(--tblr-active-bg);
+        color: var(--tblr-primary);
+    }
+
+    .app-auth .auth-card .btn {
+        min-block-size: 2.75rem;
+    }
+
+    .app-invoice .invoice-paper {
+        border-radius: var(--app-radius-panel);
+        box-shadow: var(--app-shadow-panel);
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .app-navbar .navbar-nav {
+        flex-wrap: wrap;
+    }
+}
+
+@media screen and (max-width: 991.98px) {
+    .app-navbar .navbar-collapse {
+        order: 3;
+        flex-basis: 100%;
+        max-block-size: calc(100dvh - 4.5rem);
+        overflow-y: auto;
+    }
+
+    .app-navbar .nav-link,
+    .app-navbar .dropdown-item,
+    .app-navbar .navbar-toggler {
+        min-block-size: 2.75rem;
+    }
+
+    .app-navbar .dropdown-item {
+        display: flex;
+        align-items: center;
+    }
+
+    .app-navbar .navbar-collapse .dropdown-menu {
+        box-shadow: none;
+    }
+}
+
+@media screen and (max-width: 575.98px) {
+    .app-content .card-header {
+        flex-wrap: wrap;
+    }
+
+    :is(.app-shell, .app-auth) :is(input.form-control, select.form-select, textarea.form-control, .ts-control) {
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.app-shell, .app-auth) :is(.btn, .nav-link, .form-control, .form-select, .ts-control, .flatpickr-day) {
+        transition: none;
+    }
+}

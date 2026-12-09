@@ -10,7 +10,6 @@ using AccountingSystem.Models.Purchase;
 using AccountingSystem.Models.Sales;
 using AccountingSystem.Models.Shares;
 using System.Security.Claims;
-using AccountingSystem.Views.Settings;
 
 namespace AccountingSystem.Data
 {
