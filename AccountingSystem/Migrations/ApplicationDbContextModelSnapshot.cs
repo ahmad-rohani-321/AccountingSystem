@@ -233,7 +233,7 @@ namespace AccountingSystem.Migrations
                             AccountTypeID = 10,
                             Code = "Walkin",
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 641, DateTimeKind.Local).AddTicks(7127),
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(2875),
                             IsActive = true,
                             Name = "عادي"
                         });
@@ -316,7 +316,7 @@ namespace AccountingSystem.Migrations
                             AccountID = 1,
                             Address = "",
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 642, DateTimeKind.Local).AddTicks(1556),
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(4160),
                             Email = "",
                             FirstPhone = "",
                             NIC = "",
@@ -558,10 +558,10 @@ namespace AccountingSystem.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@ADMIN.COM",
                             NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKdw36ThQ4qmwLL49+sruFEIFk73Epyhi722hEPReRcdzRyAAaK3goVuScV4r/YrCg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEL62dX5QJDufxVt+onp+RlIB5yAKL+dYsJUTmCDof86k4QyQrgo9Z+8Zs1JU3dic2Q==",
                             PhoneNumberConfirmed = false,
                             ProfilePhoto = "",
-                            RecoveryCode = "",
+                            RecoveryCode = "123456789",
                             SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
                             TwoFactorEnabled = false,
                             UserName = "admin"
@@ -615,7 +615,7 @@ namespace AccountingSystem.Migrations
                         {
                             UserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
                             RoleId = "65a02658-9b8d-4505-95af-5edd8634bb35",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 635, DateTimeKind.Local).AddTicks(8825)
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 460, DateTimeKind.Local).AddTicks(4856)
                         });
                 });
 
@@ -994,7 +994,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 1,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 640, DateTimeKind.Local).AddTicks(5206),
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 461, DateTimeKind.Local).AddTicks(9434),
                             Description = "اصلي ګدام د ټولو موادو لپاره دی.",
                             IsActive = true,
                             Name = "عمومي ګدام"
@@ -1252,7 +1252,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 1,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 643, DateTimeKind.Local).AddTicks(4629),
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(7929),
                             CurrencyName = "افغانۍ",
                             CurrencySymbole = "AFN",
                             IsActive = true,
@@ -1262,7 +1262,7 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 2,
                             CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 5, 9, 59, 46, 643, DateTimeKind.Local).AddTicks(4655),
+                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(7936),
                             CurrencyName = "ډالر",
                             CurrencySymbole = "USD",
                             IsActive = true,
@@ -1457,6 +1457,40 @@ namespace AccountingSystem.Migrations
                         .IsUnique();
 
                     b.ToTable("SharesDividers");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Views.Settings.CompanyInformation", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FirstPhone")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SecondPhone")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("Settings");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2084,6 +2118,15 @@ namespace AccountingSystem.Migrations
                     b.Navigation("Currency");
 
                     b.Navigation("SharesCalculator");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Views.Settings.CompanyInformation", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.Navigation("CreatedByUser");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

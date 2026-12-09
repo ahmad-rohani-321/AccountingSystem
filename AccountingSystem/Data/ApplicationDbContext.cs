@@ -10,6 +10,7 @@ using AccountingSystem.Models.Purchase;
 using AccountingSystem.Models.Sales;
 using AccountingSystem.Models.Shares;
 using System.Security.Claims;
+using AccountingSystem.Views.Settings;
 
 namespace AccountingSystem.Data
 {
@@ -92,7 +93,8 @@ namespace AccountingSystem.Data
                 LastName = "admin",
                 ProfilePhoto = string.Empty,
                 SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
-                ConcurrencyStamp = "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e"
+                ConcurrencyStamp = "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e", 
+                RecoveryCode = "123456789"
             };
             var hasher = new PasswordHasher<User>();
             adminUser.PasswordHash = hasher.HashPassword(adminUser, "Admin@12345");
@@ -480,6 +482,10 @@ namespace AccountingSystem.Data
         #region Sales
         public DbSet<Sales> Sales { get; set; }
         public DbSet<SaleDetails> SalesDetails { get; set; }
+        #endregion
+
+        #region Settings
+        public DbSet<CompanyInformation> Settings { get; set; }
         #endregion
     }
 }
