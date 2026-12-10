@@ -1,0 +1,65 @@
+@model AccountingSystem.ViewModels.SetupViewModel
+@{
+    Layout = "~/Views/Auth/_AuthLayout.cshtml";
+    ViewData["Title"] = "لومړني تنظیمات";
+}
+
+<form asp-controller="Setup" asp-action="Index" method="post">
+    <h2 class="h4 mb-3">د مدیر حساب</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="FirstName">نوم</label>
+            <input class="form-control" asp-for="FirstName" autocomplete="given-name" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="LastName">تخلص</label>
+            <input class="form-control" asp-for="LastName" autocomplete="family-name" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="UserName">یوزر نوم</label>
+            <input class="form-control" asp-for="UserName" dir="ltr" autocomplete="username" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="Email">د مدیر ایمېل</label>
+            <input class="form-control" asp-for="Email" dir="ltr" autocomplete="email" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="Password">پټ نوم</label>
+            <input class="form-control" asp-for="Password" dir="ltr" autocomplete="new-password" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" asp-for="ConfirmPassword">پټ نوم بیا ولیکئ</label>
+            <input class="form-control" asp-for="ConfirmPassword" dir="ltr" autocomplete="new-password" required />
+        </div>
+        <div class="col-12">
+            <label class="form-label required" asp-for="RecoveryCode">د بېرته ترلاسه کولو کوډ</label>
+            <input class="form-control" asp-for="RecoveryCode" type="text" dir="ltr" inputmode="numeric"
+                   pattern="[0-9]{6,10}" autocomplete="off" required />
+            <small class="form-hint">له ۶ څخه تر ۱۰ پورې عددونه.</small>
+        </div>
+    </div>
+    <h2 class="h4 mb-3">د شرکت معلومات</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <label class="form-label required" asp-for="Company.Name">د شرکت نوم</label>
+            <input class="form-control" asp-for="Company.Name" maxlength="200" autocomplete="organization" required />
+        </div>
+        <div class="col-12">
+            <label class="form-label" asp-for="Company.Address">پته</label>
+            <textarea class="form-control" asp-for="Company.Address" maxlength="500" autocomplete="street-address"></textarea>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" asp-for="Company.FirstPhone">لومړۍ شمېره</label>
+            <input class="form-control" asp-for="Company.FirstPhone" type="tel" dir="ltr" maxlength="40" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" asp-for="Company.SecondPhone">دوهمه شمېره</label>
+            <input class="form-control" asp-for="Company.SecondPhone" type="tel" dir="ltr" maxlength="40" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" asp-for="Company.Email">د شرکت ایمېل</label>
+            <input class="form-control" asp-for="Company.Email" dir="ltr" maxlength="254" />
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">تنظیمات ثبت کړئ</button>
+</form>

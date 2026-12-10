@@ -166,6 +166,11 @@
                     contentType: "application/json",
                     success: function() {
                         savedLogo = data.removeLogo ? null : data.logo || savedLogo;
+                        if (data.logo || data.removeLogo) {
+                            $("#applicationFavicon").attr("href", savedLogo || "@Url.Content("~/MainIcon.ico")");
+                            $("[data-application-logo]").attr("src", savedLogo || null).toggleClass("d-none", !savedLogo);
+                            $("[data-default-application-logo]").toggleClass("d-none", !!savedLogo);
+                        }
                         pendingLogo = null;
                         logoInput.val("");
                         removeLogo.prop("checked", false);

@@ -1,5 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using AccountingSystem.Data;
 using AccountingSystem.Models.Identity;
+using AccountingSystem.Services;
 using AccountingSystem.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -11,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AccountingSystem.Controllers
 {
-    public class AuthController(SignInManager<User> signInManager, ApplicationDbContext dbContext, IDataProtectionProvider dataProtectionProvider) : Controller
+    public class AuthController(SignInManager<User> signInManager, ApplicationDbContext dbContext, IDataProtectionProvider dataProtectionProvider, RecoveryCodeService recoveryCodes) : Controller
     {
         private const string RecoveryCookie = "AccountingSystem.PasswordRecovery";
         private static readonly TimeSpan RecoveryLifetime = TimeSpan.FromMinutes(10);
@@ -25,8 +27,13 @@ namespace AccountingSystem.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            if (!await _signInManager.UserManager.Users.AnyAsync())
+            {
+                return RedirectToAction(nameof(SetupController.Index), "Setup");
+            }
+
             if (User.Identity?.IsAuthenticated == true)
             {
                 return RedirectToAction("Index", "Home");
@@ -40,7 +47,13 @@ namespace AccountingSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(LoginModel loginModel)
         {
-            var user = await _signInManager.UserManager.FindByNameAsync(loginModel.UserName);
+            if (!await _signInManager.UserManager.Users.AnyAsync())
+            {
+                return RedirectToAction(nameof(SetupController.Index), "Setup");
+            }
+
+            var user = string.IsNullOrWhiteSpace(loginModel.UserName)
+                ? null : await _signInManager.UserManager.FindByNameAsync(loginModel.UserName);
             if (string.IsNullOrWhiteSpace(loginModel.UserName) || string.IsNullOrWhiteSpace(loginModel.Password))
             {
                 ModelState.AddModelError(string.Empty, "پاسورډ او یوزر نوم حتمي دي.");
@@ -58,7 +71,14 @@ namespace AccountingSystem.Controllers
             }
             else
             {
-                await _signInManager.PasswordSignInAsync(loginModel.UserName, loginModel.Password, loginModel.RememberMe, lockoutOnFailure: false);
+                var result = await _signInManager.PasswordSignInAsync(loginModel.UserName, loginModel.Password, loginModel.RememberMe, lockoutOnFailure: false);
+                if (!result.Succeeded)
+                {
+                    ModelState.AddModelError(string.Empty, "یوزر نوم یا پاسورډ غلط دی.");
+                    return View();
+                }
+
+                TempData["ShowLoginSplash"] = true;
 
                 await _dbContext.UserHistories.AddAsync(new UserHistory()
                 {
@@ -95,8 +115,7 @@ namespace AccountingSystem.Controllers
 
             var userManager = _signInManager.UserManager;
             var user = await userManager.FindByNameAsync(request.UserName.Trim());
-            if (user == null || !user.IsActive || string.IsNullOrEmpty(user.RecoveryCode) ||
-                userManager.PasswordHasher.VerifyHashedPassword(user, user.RecoveryCode, request.RecoveryCode) == PasswordVerificationResult.Failed)
+            if (user == null || !user.IsActive || !recoveryCodes.Verify(user, request.RecoveryCode))
             {
                 ModelState.AddModelError(string.Empty, "یوزر نوم یا د بېرته ترلاسه کولو کوډ غلط دی.");
                 return View();

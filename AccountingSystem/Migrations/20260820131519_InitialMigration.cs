@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -1032,40 +1032,6 @@ namespace AccountingSystem.Migrations
                     { 12, "ګدام ته انتقال" },
                     { 13, "خرید تغیر منفي" }
                 });
-
-            migrationBuilder.InsertData(
-                table: "User",
-                columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "FirstName", "IsActive", "LastName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "ProfilePhoto", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", 0, "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e", "admin@admin.com", true, "Admin", true, "admin", false, null, "ADMIN@ADMIN.COM", "ADMIN", "AQAAAAIAAYagAAAAECAOIilPM4qeggSQ2DVkm5rd9UaZrpB641Rng/eW4awU97akNeV5e4hHGhOB5evkkg==", null, false, "", "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61", false, "admin" });
-
-            migrationBuilder.InsertData(
-                table: "Accounts",
-                columns: new[] { "ID", "AccountTypeID", "Code", "CreatedByUserId", "CreationDate", "IsActive", "Name" },
-                values: new object[] { 1, 10, "Walkin", "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 610, DateTimeKind.Local).AddTicks(2304), true, "عادي" });
-
-            migrationBuilder.InsertData(
-                table: "Currencies",
-                columns: new[] { "ID", "CreatedByUserId", "CreationDate", "CurrencyName", "CurrencySymbole", "IsActive", "IsMainCurrency" },
-                values: new object[,]
-                {
-                    { 1, "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 610, DateTimeKind.Local).AddTicks(9014), "افغانۍ", "AFN", true, true },
-                    { 2, "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 610, DateTimeKind.Local).AddTicks(9022), "ډالر", "USD", true, false }
-                });
-
-            migrationBuilder.InsertData(
-                table: "UserRole",
-                columns: new[] { "RoleId", "UserId", "CreationDate" },
-                values: new object[] { "65a02658-9b8d-4505-95af-5edd8634bb35", "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 607, DateTimeKind.Local).AddTicks(9675) });
-
-            migrationBuilder.InsertData(
-                table: "WareHouses",
-                columns: new[] { "ID", "CreatedByUserId", "CreationDate", "Description", "IsActive", "Name" },
-                values: new object[] { 1, "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 609, DateTimeKind.Local).AddTicks(7952), "اصلي ګدام د ټولو موادو لپاره دی.", true, "عمومي ګدام" });
-
-            migrationBuilder.InsertData(
-                table: "AccountContacts",
-                columns: new[] { "ID", "AccountID", "Address", "CreatedByUserId", "CreationDate", "Email", "FirstPhone", "NIC", "SecondPhone" },
-                values: new object[] { 1, 1, "", "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01", new DateTime(2026, 8, 20, 17, 45, 18, 610, DateTimeKind.Local).AddTicks(3984), "", "", "", "" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AccountBalances_AccountID",

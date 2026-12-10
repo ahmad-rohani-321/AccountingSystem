@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["title"] = "تنظیمات";
     ViewData["Accounting"] = "active";
     ViewData["SettingsIndex"] = "active";
@@ -304,7 +304,7 @@
 
         // load currency function
         function getCurrenciesList(){
-            fetch('/api/Currency/Currencies')
+            window.trackApplicationStartup(fetch('/api/Currency/Currencies')
             .then(response => response.json())
             .then(data => {
                 let html = '';
@@ -331,7 +331,7 @@
             })
             .catch(error => {
                 console.log(error);
-            });
+            }));
         }
 
     </script>
@@ -339,7 +339,7 @@
     <script>
         loadCurrencyExchange();
         function loadCurrencyExchange(){
-            fetch('/api/Currency/CurrencyConversion/Load')
+            window.trackApplicationStartup(fetch('/api/Currency/CurrencyConversion/Load')
             .then(response => response.json())
             .then(data => {
                 let rows = '';
@@ -357,7 +357,7 @@
             })
             .catch(error => {
                 console.log(error);
-            });
+            }));
         }
 
 

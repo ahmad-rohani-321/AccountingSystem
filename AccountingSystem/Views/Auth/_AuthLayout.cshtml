@@ -1,3 +1,9 @@
+@inject AccountingSystem.Data.ApplicationDbContext BrandingContext
+@{
+    var logo = await AccountingSystem.Controllers.BrandingController.GetLogoAsync(BrandingContext, Context.RequestAborted);
+    var logoVersion = AccountingSystem.Controllers.BrandingController.GetLogoVersion(logo);
+    var logoUrl = logoVersion == null ? null : Url.Action("Logo", "Branding", new { v = logoVersion });
+}
 <!doctype html>
 <html lang="ps-AF">
 <head>
@@ -14,15 +20,24 @@
     <link rel="stylesheet" href="~/css/application-ui.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace-ui.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
-    <link rel="icon" href="~/MainIcon.ico" asp-append-version="true">
+    @if (logoUrl == null)
+    {
+        <link rel="icon" id="applicationFavicon" href="~/MainIcon.ico" asp-append-version="true" />
+    }
+    else
+    {
+        <link rel="icon" id="applicationFavicon" href="@logoUrl" />
+    }
     <!-- END DEMO STYLES -->
 </head>
 <body dir="rtl" class="app-auth">
+    <partial name="_ApplicationSplash" model="@false" />
     <div class="page page-center">
         <div class="container container-tight py-4">
         <div class="card card-md auth-card">
             <div class="card-body">
-                <div class="app-auth-mark app-workspace-mark mx-auto mb-3" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
+                <div class="app-auth-mark app-workspace-mark mx-auto mb-3" aria-hidden="true"><i class="fa-solid fa-book-open @(logoUrl == null ? "" : "d-none")" data-default-application-logo></i>
+                        <img class="app-company-mark @(logoUrl == null ? "d-none" : "")" data-application-logo src="@logoUrl" alt="" /></div>
                 <h1 class="auth-title text-center mb-4">@ViewData["Title"]</h1>
                     @if (!ViewData.ModelState.IsValid)
                     {

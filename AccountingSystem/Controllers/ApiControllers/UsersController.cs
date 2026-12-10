@@ -1,5 +1,6 @@
 using AccountingSystem.Data;
 using AccountingSystem.Models.Identity;
+using AccountingSystem.Services;
 using AccountingSystem.ViewModels;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,7 @@ namespace AccountingSystem.Controllers.ApiControllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
-public class UsersController(UserManager<User> userManager, RoleManager<Role> roleManager, ApplicationDbContext context) : ControllerBase
+public class UsersController(UserManager<User> userManager, RoleManager<Role> roleManager, ApplicationDbContext context, RecoveryCodeService recoveryCodes) : ControllerBase
 {
     private readonly UserManager<User> _userManager = userManager;
     private readonly RoleManager<Role> _roleManager = roleManager;
@@ -115,7 +116,7 @@ public class UsersController(UserManager<User> userManager, RoleManager<Role> ro
             IsActive = true,
             ProfilePhoto = string.Empty
         };
-        user.RecoveryCode = _userManager.PasswordHasher.HashPassword(user, request.RecoveryCode);
+        user.RecoveryCode = recoveryCodes.Protect(user, request.RecoveryCode);
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {

@@ -251,12 +251,18 @@
         font-size: clamp(1.35rem, 4vw, 1.7rem);
     }
 
+    .app-auth .input-group-text:has(.auth-password-toggle) {
+        position: relative;
+        inline-size: 2.75rem;
+        padding: 0;
+    }
+
     .app-auth .auth-password-toggle {
+        position: absolute;
+        inset: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-inline-size: 2.75rem;
-        min-block-size: 2.5rem;
         padding: 0;
         border: 0;
         border-radius: var(--app-radius-control);
@@ -323,4 +329,39 @@
     :is(.app-shell, .app-auth) :is(.btn, .nav-link, .form-control, .form-select, .ts-control, .flatpickr-day) {
         transition: none;
     }
+}
+
+.application-splash:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    background: var(--tblr-body-bg);
+    color: var(--tblr-body-color);
+}
+
+.application-splash-panel {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 2rem;
+    font-weight: 600;
+}
+
+.application-splash-spinner {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: .2rem solid var(--tblr-border-color);
+    border-top-color: var(--tblr-primary);
+    border-radius: 50%;
+    animation: application-splash-spin .8s linear infinite;
+}
+
+@keyframes application-splash-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .application-splash-spinner { animation: none; }
 }

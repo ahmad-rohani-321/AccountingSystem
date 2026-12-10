@@ -54,17 +54,22 @@ namespace AccountingSystem.Controllers
                 .Select(x => new
                 {
                     x.ItemID, ItemName = x.Item.NativeName, UnitID = x.UnitConversion.SubUnitID,
-                    UnitName = x.UnitConversion.SubUnit.Name, x.Quantity, x.PerPrice, x.TotalPrice
+                    UnitName = x.UnitConversion.SubUnit.Name, x.Quantity, x.PerPrice, x.TotalPrice, x.Remarks
                 }).ToListAsync(cancellationToken);
 
-            invoice.Items = items.GroupBy(x => new { x.ItemID, x.ItemName, x.UnitID, x.UnitName, x.PerPrice })
+            invoice.Items = items.GroupBy(x => new
+                {
+                    x.ItemID, x.ItemName, x.UnitID, x.UnitName, x.PerPrice,
+                    Remarks = string.IsNullOrWhiteSpace(x.Remarks) ? null : x.Remarks
+                })
                 .Select(x => new SaleInvoiceItemViewModel()
                 {
                     ItemName = x.Key.ItemName,
                     UnitName = x.Key.UnitName,
                     Quantity = x.Sum(i => i.Quantity),
                     PerPrice = x.Key.PerPrice,
-                    TotalPrice = x.Sum(i => i.TotalPrice)
+                    TotalPrice = x.Sum(i => i.TotalPrice),
+                    Remarks = x.Key.Remarks
                 }).ToList();
 
             ViewData["Print"] = print;

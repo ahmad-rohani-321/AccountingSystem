@@ -1,4 +1,5 @@
 using AccountingSystem.Data;
+using AccountingSystem.Services;
 using AccountingSystem.Models.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
@@ -61,7 +62,20 @@ builder.Services.ConfigureApplicationCookie(p =>
 }
 );
 
+builder.Services.AddScoped<RecoveryCodeService>();
+
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var tableCount = await context.Database.SqlQueryRaw<int>(
+        "SELECT COUNT(*) AS Value FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").SingleAsync();
+    if (tableCount == 0)
+    {
+        await context.Database.MigrateAsync();
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

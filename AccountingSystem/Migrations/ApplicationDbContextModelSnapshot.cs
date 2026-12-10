@@ -225,18 +225,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Accounts");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            AccountTypeID = 10,
-                            Code = "Walkin",
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(2875),
-                            IsActive = true,
-                            Name = "عادي"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.AccountBalance", b =>
@@ -308,20 +296,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("AccountContacts");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            AccountID = 1,
-                            Address = "",
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(4160),
-                            Email = "",
-                            FirstPhone = "",
-                            NIC = "",
-                            SecondPhone = ""
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.AccountType", b =>
@@ -543,29 +517,6 @@ namespace AccountingSystem.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("User", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e",
-                            Email = "admin@admin.com",
-                            EmailConfirmed = true,
-                            FirstName = "Admin",
-                            IsActive = true,
-                            LastName = "admin",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "ADMIN@ADMIN.COM",
-                            NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEL62dX5QJDufxVt+onp+RlIB5yAKL+dYsJUTmCDof86k4QyQrgo9Z+8Zs1JU3dic2Q==",
-                            PhoneNumberConfirmed = false,
-                            ProfilePhoto = "",
-                            RecoveryCode = "123456789",
-                            SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
-                            TwoFactorEnabled = false,
-                            UserName = "admin"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Identity.UserHistory", b =>
@@ -609,14 +560,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("UserRole", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            UserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            RoleId = "65a02658-9b8d-4505-95af-5edd8634bb35",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 460, DateTimeKind.Local).AddTicks(4856)
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Inventory.Category", b =>
@@ -988,17 +931,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("WareHouses");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 461, DateTimeKind.Local).AddTicks(9434),
-                            Description = "اصلي ګدام د ټولو موادو لپاره دی.",
-                            IsActive = true,
-                            Name = "عمومي ګدام"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Purchase.Purchase", b =>
@@ -1246,28 +1178,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Currencies");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(7929),
-                            CurrencyName = "افغانۍ",
-                            CurrencySymbole = "AFN",
-                            IsActive = true,
-                            IsMainCurrency = true
-                        },
-                        new
-                        {
-                            ID = 2,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 12, 9, 15, 20, 13, 462, DateTimeKind.Local).AddTicks(7936),
-                            CurrencyName = "ډالر",
-                            CurrencySymbole = "USD",
-                            IsActive = true,
-                            IsMainCurrency = false
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Settings.CurrencyExchange", b =>

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using AccountingSystem.Data;
 using AccountingSystem.Models.Identity;
+using AccountingSystem.Services;
 using AccountingSystem.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,7 +13,7 @@ namespace AccountingSystem.Controllers.ApiControllers;
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class ProfileController(UserManager<User> userManager, SignInManager<User> signInManager, ApplicationDbContext context, IWebHostEnvironment environment) : ControllerBase
+public class ProfileController(UserManager<User> userManager, SignInManager<User> signInManager, ApplicationDbContext context, IWebHostEnvironment environment, RecoveryCodeService recoveryCodes) : ControllerBase
 {
     private readonly UserManager<User> _userManager = userManager;
     private readonly SignInManager<User> _signInManager = signInManager;
@@ -20,7 +21,8 @@ public class ProfileController(UserManager<User> userManager, SignInManager<User
     private readonly IWebHostEnvironment _environment = environment;
 
     [HttpGet("GetProfile")]
-    public async Task<ActionResult> GetProfile()
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult> GetProfile(bool includeRecoveryCode = false)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -35,7 +37,8 @@ public class ProfileController(UserManager<User> userManager, SignInManager<User
             user.UserName,
             user.Email,
             user.PhoneNumber,
-            user.ProfilePhoto
+            user.ProfilePhoto,
+            RecoveryCode = includeRecoveryCode ? recoveryCodes.GetCode(user) : null
         });
     }
 
@@ -120,8 +123,12 @@ public class ProfileController(UserManager<User> userManager, SignInManager<User
         user.PhoneNumber = request.PhoneNumber?.Trim();
         if (!string.IsNullOrEmpty(request.RecoveryCode))
         {
-            user.RecoveryCode = _userManager.PasswordHasher.HashPassword(user, request.RecoveryCode);
-            user.SecurityStamp = Guid.NewGuid().ToString();
+            var currentRecoveryCode = recoveryCodes.GetCode(user);
+            user.RecoveryCode = recoveryCodes.Protect(user, request.RecoveryCode);
+            if (!string.Equals(currentRecoveryCode, request.RecoveryCode, StringComparison.Ordinal))
+            {
+                user.SecurityStamp = Guid.NewGuid().ToString();
+            }
         }
 
         string newFilePath = string.Empty;

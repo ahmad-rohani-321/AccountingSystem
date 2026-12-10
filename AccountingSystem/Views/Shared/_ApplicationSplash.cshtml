@@ -1,0 +1,9 @@
+@model bool
+<div class="application-splash" id="applicationSplash" data-after-login="@Model.ToString().ToLowerInvariant()"
+     role="status" aria-live="polite" hidden>
+    <div class="application-splash-panel">
+        <span class="application-splash-spinner" aria-hidden="true"></span>
+        <span>ښه راغلاست</span>
+    </div>
+</div>
+<script src="~/js/application-splash.js" asp-append-version="true"></script>

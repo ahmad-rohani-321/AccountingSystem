@@ -421,3 +421,11 @@
         align-items: flex-start !important;
     }
 }
+
+.app-company-mark {
+    inline-size: 100%;
+    block-size: 100%;
+    padding: .15rem;
+    border-radius: inherit;
+    object-fit: contain;
+}

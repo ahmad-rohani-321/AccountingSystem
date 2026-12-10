@@ -23,5 +23,6 @@ namespace AccountingSystem.ViewModels
         public decimal Quantity { get; set; }
         public decimal PerPrice { get; set; }
         public decimal TotalPrice { get; set; }
+        public string Remarks { get; set; }
     }
 }

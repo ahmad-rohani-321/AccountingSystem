@@ -3,6 +3,7 @@
 @{
     Layout = null;
     var company = Model.Company;
+    var logoVersion = AccountingSystem.Controllers.BrandingController.GetLogoVersion(company?.Logo);
     var phones = new[] { company?.FirstPhone, company?.SecondPhone }
         .Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
     var calendar = new PersianCalendar();
@@ -17,6 +18,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>د فروش بل @Model.SaleNo</title>
+    @if (logoVersion == null)
+    {
+        <link rel="icon" href="~/MainIcon.ico" asp-append-version="true" />
+    }
+    else
+    {
+        <link rel="icon" href="@Url.Action("Logo", "Branding", new { v = logoVersion })" />
+    }
     <link rel="stylesheet" href="~/lib/tabler/dist/css/tabler.rtl.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/application-ui.css" asp-append-version="true" />
@@ -25,27 +34,100 @@
     </script>
     <style>
         body { background: var(--tblr-body-bg); color: var(--tblr-body-color); }
-        .invoice-page { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
-        .invoice-paper { background: var(--tblr-bg-surface); padding: clamp(1rem, 4vw, 2.5rem); }
-        .invoice-header { padding-bottom: 1.25rem; border-bottom: 2px solid var(--app-ink); }
-        .invoice-company { border-bottom: 1px solid var(--tblr-border-color); padding-bottom: 1rem; overflow-wrap: anywhere; }
+        .invoice-page { max-width: 58rem; margin: clamp(1rem, 4vw, 2.5rem) auto; padding: 0 1rem; }
+        .invoice-paper {
+            background: var(--tblr-bg-surface);
+            border-block-start: 4px solid var(--tblr-primary);
+            border-radius: var(--app-radius-panel);
+            box-shadow: var(--app-shadow-panel);
+            padding: clamp(1rem, 4vw, 2.5rem);
+        }
+        .invoice-header {
+            margin-block-end: 1.25rem;
+            padding-block-end: 1rem;
+            border-block-end: 1px solid var(--tblr-border-color);
+        }
+        .invoice-title { color: var(--app-ink); }
+        .invoice-number {
+            padding: .45rem .8rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: .55rem;
+            background: var(--tblr-bg-surface-tertiary);
+        }
+        .invoice-company { padding-block-end: 1.35rem; overflow-wrap: anywhere; }
+        .invoice-company-name { color: var(--app-ink); }
         .invoice-logo { width: 4.5rem; height: 4.5rem; object-fit: contain; flex-shrink: 0; }
         .invoice-address { white-space: pre-line; }
-        .invoice-meta dt { color: var(--tblr-secondary-color); font-weight: 500; }
+        .invoice-meta dt { color: var(--tblr-secondary-color); font-weight: 500; font-size: .85em; }
+        .invoice-details {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: .75rem 1.25rem;
+            padding: .85rem 1rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: .65rem;
+        }
+        .invoice-details dd { overflow-wrap: anywhere; }
+        .invoice-table { min-inline-size: 36rem; }
         .invoice-table th, .invoice-table td { padding: .65rem .5rem; }
         .invoice-table thead th { background: var(--tblr-bg-surface-tertiary); color: var(--app-ink); }
         .invoice-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .invoice-totals { max-width: 24rem; margin-inline-start: auto; }
+        .invoice-table tbody tr:nth-child(even) { background: var(--tblr-bg-surface-secondary); }
+        .invoice-item-name { min-inline-size: 7rem; font-weight: 600; }
+        .invoice-item-remarks { width: 24%; min-inline-size: 8rem; color: var(--tblr-secondary-color); }
+        .invoice-footer {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);
+            gap: 1rem;
+            align-items: start;
+        }
+        .invoice-totals {
+            grid-column: 2;
+            padding: .8rem 1rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: .65rem;
+            background: var(--tblr-bg-surface-tertiary);
+        }
+        .invoice-notes {
+            grid-column: 1;
+            grid-row: 1;
+            padding: .75rem 1rem;
+            border-inline-start: 3px solid var(--tblr-primary);
+        }
+        .invoice-balance { color: var(--app-ink); }
         .invoice-totals dd { margin-bottom: 0; }
         .invoice-remarks { overflow-wrap: anywhere; white-space: pre-wrap; }
 
-        @@page { size: A4; margin: 14mm; }
+        @@media screen and (max-width: 575.98px) {
+            .invoice-details { grid-template-columns: 1fr 1fr; }
+            .invoice-details > :first-child { grid-column: 1 / -1; }
+            .invoice-footer { grid-template-columns: minmax(0, 1fr); }
+            .invoice-totals { grid-column: 1; }
+            .invoice-notes { grid-row: auto; }
+        }
+
+        /* The browser uses the page margin for its automatic headers and footers. */
+        @@page { size: A4; margin: 0; }
 
         @@media print {
-            body { background: #fff; }
-            .invoice-page { max-width: none; margin: 0; padding: 0; }
-            .invoice-paper { background: #fff; padding: 0; border: 0; box-shadow: none; }
+            html, body {
+                margin: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .invoice-page {
+                max-width: none;
+                margin: 0;
+                padding: 6mm;
+            }
+            .invoice-paper {
+                display: block;
+                -webkit-box-decoration-break: clone;
+                box-decoration-break: clone;
+            }
             .invoice-paper .table-responsive { overflow: visible; }
+            .invoice-table { min-inline-size: 0; }
+            .invoice-item-name, .invoice-item-remarks { min-inline-size: 0; }
             .invoice-table thead { display: table-header-group; }
             .invoice-company, .invoice-table tr, .invoice-totals { break-inside: avoid; }
         }
@@ -70,7 +152,7 @@
                     <div>
                         @if (!string.IsNullOrWhiteSpace(company.Name))
                         {
-                            <div class="h2 mb-1">@company.Name</div>
+                            <div class="h2 invoice-company-name mb-1">@company.Name</div>
                         }
                         @if (!string.IsNullOrWhiteSpace(company.Address))
                         {
@@ -89,45 +171,46 @@
                     </div>
                 </div>
             }
-            <header class="invoice-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <header class="invoice-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <h1 class="h1 mb-1">د فروش بل</h1>
+                    <h1 class="h1 invoice-title mb-1">د فروش بل</h1>
                     @if (Model.IsHolded || Model.IsRefunded)
                     {
                         <span class="fw-semibold">@(Model.IsHolded ? "ساتل سوی فروش" : "واپسي ثبت سوې")</span>
                     }
                 </div>
-                <dl class="invoice-meta mb-0">
+                <dl class="invoice-meta invoice-number mb-0">
                     <dt>د بل شمېره</dt>
                     <dd class="fw-bold mb-0"><bdi dir="ltr">@Model.SaleNo</bdi></dd>
                 </dl>
             </header>
 
-            <dl class="invoice-meta row g-3 mb-4">
-                <div class="col-sm-6">
+            <dl class="invoice-meta invoice-details mb-4">
+                <div>
                     <dt>پېرودونکی</dt>
                     <dd class="mb-0 fw-semibold">@Model.CustomerName</dd>
                 </div>
-                <div class="col">
+                <div>
                     <dt>نېټه</dt>
                     <dd class="mb-0"><bdi dir="ltr">@date</bdi></dd>
                 </div>
-                <div class="col">
+                <div>
                     <dt>اسعار</dt>
                     <dd class="mb-0">@Model.CurrencyName</dd>
                 </div>
             </dl>
 
-            <div class="table-responsive">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="د بل اجناس">
                 <table class="table table-vcenter invoice-table mb-0">
                     <thead>
                         <tr>
                             <th scope="col">شمېره</th>
-                            <th scope="col" class="w-100">جنس</th>
+                            <th scope="col">جنس</th>
                             <th scope="col">واحد</th>
                             <th scope="col" class="text-end">مقدار</th>
                             <th scope="col" class="text-end text-nowrap">في بیه</th>
                             <th scope="col" class="text-end">مجموعه</th>
+                            <th scope="col" class="invoice-item-remarks">د جنس ملاحظات</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -136,39 +219,41 @@
                             var item = Model.Items[i];
                             <tr>
                                 <td>@(i + 1)</td>
-                                <td>@item.ItemName</td>
+                                <td class="invoice-item-name">@item.ItemName</td>
                                 <td>@item.UnitName</td>
                                 <td class="invoice-amount text-end"><bdi dir="ltr">@FormatAmount(item.Quantity)</bdi></td>
                                 <td class="invoice-amount text-end"><bdi dir="ltr">@FormatAmount(item.PerPrice)</bdi></td>
                                 <td class="invoice-amount text-end"><bdi dir="ltr">@FormatAmount(item.TotalPrice)</bdi></td>
+                                <td class="invoice-item-remarks invoice-remarks">@(item.Remarks ?? "—")</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
 
-            <dl class="invoice-totals w-100 mt-4 mb-0">
-                <div class="d-flex justify-content-between gap-3 pb-2">
-                    <dt>ټول مبلغ</dt>
-                    <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.TotalAmount)</bdi></dd>
-                </div>
-                <div class="d-flex justify-content-between gap-3 pb-2">
-                    <dt>رسید مبلغ</dt>
-                    <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.ReceivedAmount)</bdi></dd>
-                </div>
-                <div class="d-flex justify-content-between gap-3 border-top pt-2 fw-bold">
-                    <dt>پاتې مبلغ</dt>
-                    <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.RemainingAmount)</bdi></dd>
-                </div>
-            </dl>
-
-            @if (!string.IsNullOrWhiteSpace(Model.Remarks))
-            {
-                <div class="border-top mt-4 pt-3">
-                    <h2 class="h4">ملاحظات</h2>
-                    <p class="invoice-remarks mb-0">@Model.Remarks</p>
-                </div>
-            }
+            <div class="invoice-footer mt-4">
+                <dl class="invoice-totals mb-0">
+                    <div class="d-flex justify-content-between gap-3 pb-2">
+                        <dt>ټول مبلغ</dt>
+                        <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.TotalAmount)</bdi></dd>
+                    </div>
+                    <div class="d-flex justify-content-between gap-3 pb-2">
+                        <dt>رسید مبلغ</dt>
+                        <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.ReceivedAmount)</bdi></dd>
+                    </div>
+                    <div class="invoice-balance d-flex justify-content-between gap-3 border-top pt-2 fw-bold">
+                        <dt>پاتې مبلغ</dt>
+                        <dd class="invoice-amount"><bdi dir="ltr">@FormatAmount(Model.RemainingAmount)</bdi></dd>
+                    </div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Remarks))
+                {
+                    <section class="invoice-notes">
+                        <h2 class="h4 mb-2">د فروش ملاحظات</h2>
+                        <p class="invoice-remarks mb-0">@Model.Remarks</p>
+                    </section>
+                }
+            </div>
         </article>
     </main>
     <script>

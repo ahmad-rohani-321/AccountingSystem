@@ -50,7 +50,7 @@
                     <label class="form-label" for="phoneNumber">د اړیکې شمېره</label>
                     <input type="text" dir="ltr" class="form-control" id="phoneNumber" placeholder="د اړیکې شمېره" />
                     <label class="form-label mt-3" for="recoveryCode">د بېرته ترلاسه کولو کوډ</label>
-                    <input type="password" dir="ltr" class="form-control" id="recoveryCode" inputmode="numeric" autocomplete="new-password" />
+                    <input type="text" dir="ltr" class="form-control" id="recoveryCode" inputmode="numeric" autocomplete="off" maxlength="10" />
                     <small class="form-hint">د اوسني کوډ ساتلو لپاره دا ځای تش پرېږدئ.</small>
                 </div>
                 <div class="card-footer text-end px-0 pb-0">
@@ -100,10 +100,11 @@
 
         function loadProfile() {
             $.ajax({
-                url: "/api/Profile/GetProfile",
+                url: "/api/Profile/GetProfile", data: { includeRecoveryCode: true },
                 type: "GET",
                 success: function(data) {
                     $("#firstName").val(data.firstName);
+                    $("#recoveryCode").val(data.recoveryCode ?? "");
                     $("#lastName").val(data.lastName);
                     $("#userName").val(data.userName);
                     $("#email").val(data.email);
@@ -155,7 +156,6 @@
                     contentType: false,
                     processData: false,
                     success: function() {
-                        $("#recoveryCode").val("");
                         showToast("success", "د پروفایل معلومات په بریالیتوب سره تغیر سول.");
                         $("#profileImage").val("");
                         loadProfile();

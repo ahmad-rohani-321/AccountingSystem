@@ -79,27 +79,7 @@ namespace AccountingSystem.Data
                 entity.ToTable("UserToken");
             });
 
-            // Seed default admin user
-            var adminUser = new User
-            {
-                Id = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                UserName = "admin",
-                NormalizedUserName = "ADMIN",
-                Email = "admin@admin.com",
-                NormalizedEmail = "ADMIN@ADMIN.COM",
-                EmailConfirmed = true,
-                FirstName = "Admin",
-                LastName = "admin",
-                ProfilePhoto = string.Empty,
-                SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
-                ConcurrencyStamp = "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e", 
-                RecoveryCode = "123456789"
-            };
-            var hasher = new PasswordHasher<User>();
-            adminUser.PasswordHash = hasher.HashPassword(adminUser, "Admin@12345");
-            modelBuilder.Entity<User>().HasData(adminUser);
-
-            // seed default roles
+// seed default roles
             modelBuilder.Entity<Role>().HasData(
                 new Role() { 
                     Id = "65a02658-9b8d-4505-95af-5edd8634bb35",
@@ -142,14 +122,6 @@ namespace AccountingSystem.Data
                 }
             );
 
-            // seed role for admin user
-            modelBuilder.Entity<UserRole>().HasData(
-                new UserRole() { 
-                    RoleId = "65a02658-9b8d-4505-95af-5edd8634bb35",
-                    UserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    CreationDate = DateTime.Now
-                }
-                );
                 
             modelBuilder.Entity<StockTransactionType>().HasData(
                 new StockTransactionType
@@ -229,16 +201,6 @@ namespace AccountingSystem.Data
             );
 
 
-            modelBuilder.Entity<WareHouse>().HasData(
-                new WareHouse
-                {
-                    ID = 1,
-                    Name = "عمومي ګدام",
-                    Description = "اصلي ګدام د ټولو موادو لپاره دی.",
-                    CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    CreationDate = DateTime.Now
-                }
-            );
 
             modelBuilder.Entity<AccountType>().HasData(
                 new AccountType() // done
@@ -299,56 +261,8 @@ namespace AccountingSystem.Data
                 }
             );
 
-            modelBuilder.Entity<Account>().HasData(
-                new Account() // default walkin account has no journal
-                {
-                    ID = 1,
-                    Name = "عادي",
-                    AccountTypeID = 10,
-                    CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    Code = "Walkin",
-                    CreationDate = DateTime.Now,
-                    IsActive = true
-                }
-                );
 
-            modelBuilder.Entity<AccountContacts>().HasData(
-                new AccountContacts()
-                {
-                    ID = 1,
-                    AccountID = 1,
-                    CreationDate = DateTime.Now,
-                    CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    Address = "",
-                    Email = "",
-                    FirstPhone = "",
-                    NIC = "",
-                    SecondPhone = ""
-                }
-                );
 
-            modelBuilder.Entity<Currency>().HasData(
-                new Currency
-                {
-                    ID = 1,
-                    CurrencyName = "افغانۍ",
-                    CurrencySymbole = "AFN",
-                    IsMainCurrency = true,
-                    IsActive = true,
-                    CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    CreationDate = DateTime.Now
-                },
-                new Currency
-                {
-                    ID = 2,
-                    CurrencyName = "ډالر",
-                    CurrencySymbole = "USD",
-                    IsMainCurrency = false,
-                    IsActive = true,
-                    CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                    CreationDate = DateTime.Now
-                }
-            );
 
             modelBuilder.Entity<JournalTransactionType>().HasData(
                 new JournalTransactionType()

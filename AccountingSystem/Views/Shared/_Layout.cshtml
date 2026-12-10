@@ -1,3 +1,9 @@
+@inject AccountingSystem.Data.ApplicationDbContext BrandingContext
+@{
+    var logo = await AccountingSystem.Controllers.BrandingController.GetLogoAsync(BrandingContext, Context.RequestAborted);
+    var logoVersion = AccountingSystem.Controllers.BrandingController.GetLogoVersion(logo);
+    var logoUrl = logoVersion == null ? null : Url.Action("Logo", "Branding", new { v = logoVersion });
+}
 <!DOCTYPE html>
 <html lang="ps-AF" data-bs-theme="light">
 <head>
@@ -16,12 +22,20 @@
     <link href="~/lib/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap5.min.css" />
-    <link rel="icon" href="~/MainIcon.ico" asp-append-version="true">
+    @if (logoUrl == null)
+    {
+        <link rel="icon" id="applicationFavicon" href="~/MainIcon.ico" asp-append-version="true" />
+    }
+    else
+    {
+        <link rel="icon" id="applicationFavicon" href="@logoUrl" />
+    }
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/application-ui.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace-ui.css" asp-append-version="true" />
 </head>
 <body dir="rtl">
+    <partial name="_ApplicationSplash" model="@(TempData["ShowLoginSplash"] is true)" />
 
     <a class="btn btn-primary position-fixed visually-hidden-focusable app-skip-link d-print-none" href="#main-content">اصلي منځپانګې ته لاړ سئ</a>
     <div class="page app-shell">
@@ -37,7 +51,8 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <a class="app-workspace-brand" asp-controller="Home" asp-action="Index" aria-label="د حسابدارۍ کور پاڼه">
-                    <span class="app-workspace-mark" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+                    <span class="app-workspace-mark" aria-hidden="true"><i class="fa-solid fa-book-open @(logoUrl == null ? "" : "d-none")" data-default-application-logo></i>
+                        <img class="app-company-mark @(logoUrl == null ? "d-none" : "")" data-application-logo src="@logoUrl" alt="" /></span>
                     <span>حسابداري</span>
                 </a>
                 <nav class="navbar-collapse collapse app-workspace-nav" id="navbar-menu" aria-label="اصلي غورنۍ">
