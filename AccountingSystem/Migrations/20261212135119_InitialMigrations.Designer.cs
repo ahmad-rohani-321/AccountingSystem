@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AccountingSystem.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260829102236_SecondMigration")]
-    partial class SecondMigration
+    [Migration("20261212135119_InitialMigrations")]
+    partial class InitialMigrations
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -146,7 +146,55 @@ namespace AccountingSystem.Migrations
                         {
                             ID = 14,
                             TypeName = "مصارف"
+                        },
+                        new
+                        {
+                            ID = 15,
+                            TypeName = "معاش"
+                        },
+                        new
+                        {
+                            ID = 16,
+                            TypeName = "د ونډو وېش"
                         });
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Accounting.MonthlySalery", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EmployeeID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("GivenAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TreasureAccountID")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.HasIndex("TreasureAccountID");
+
+                    b.ToTable("Salery");
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.Account", b =>
@@ -180,18 +228,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Accounts");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            AccountTypeID = 10,
-                            Code = "Walkin",
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 870, DateTimeKind.Local).AddTicks(1465),
-                            IsActive = true,
-                            Name = "عادي"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.AccountBalance", b =>
@@ -263,20 +299,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("AccountContacts");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            AccountID = 1,
-                            Address = "",
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 870, DateTimeKind.Local).AddTicks(2870),
-                            Email = "",
-                            FirstPhone = "",
-                            NIC = "",
-                            SecondPhone = ""
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.AccountType", b =>
@@ -475,6 +497,9 @@ namespace AccountingSystem.Migrations
                     b.Property<string>("ProfilePhoto")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RecoveryCode")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
 
@@ -495,28 +520,6 @@ namespace AccountingSystem.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("User", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "7a3c2e1d-9b8a-4f6e-8c2b-5d4f3a2b1c9e",
-                            Email = "admin@admin.com",
-                            EmailConfirmed = true,
-                            FirstName = "Admin",
-                            IsActive = true,
-                            LastName = "admin",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "ADMIN@ADMIN.COM",
-                            NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFlx0XKeLPLXtHy1HmUYpeZaPtiMP33lkQ7zWwxZL5wQyLXr8aI5N5zEO0PKswrAcA==",
-                            PhoneNumberConfirmed = false,
-                            ProfilePhoto = "",
-                            SecurityStamp = "2c9a4d9b-4f5a-4b8b-9a7c-2b1c3d4e5f61",
-                            TwoFactorEnabled = false,
-                            UserName = "admin"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Identity.UserHistory", b =>
@@ -560,14 +563,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("UserRole", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            UserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            RoleId = "65a02658-9b8d-4505-95af-5edd8634bb35",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 868, DateTimeKind.Local).AddTicks(2570)
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Inventory.Category", b =>
@@ -666,10 +661,10 @@ namespace AccountingSystem.Migrations
                     b.Property<int>("ItemID")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("Price")
+                    b.Property<string>("Remarks")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Remarks")
+                    b.Property<decimal>("SalePrice")
                         .HasColumnType("TEXT");
 
                     b.HasKey("ID");
@@ -695,6 +690,9 @@ namespace AccountingSystem.Migrations
 
                     b.Property<int>("ItemID")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("PurchaseBaseCurrencyPrice")
+                        .HasColumnType("TEXT");
 
                     b.Property<decimal>("Quantity")
                         .HasColumnType("TEXT");
@@ -936,17 +934,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("WareHouses");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 869, DateTimeKind.Local).AddTicks(7773),
-                            Description = "اصلي ګدام د ټولو موادو لپاره دی.",
-                            IsActive = true,
-                            Name = "عمومي ګدام"
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Purchase.Purchase", b =>
@@ -1053,120 +1040,6 @@ namespace AccountingSystem.Migrations
                     b.ToTable("PurchaseDetails");
                 });
 
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseExpences", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("CreatedByUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreationDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("PurchaseID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("TotalExpense")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("CreatedByUserId");
-
-                    b.HasIndex("PurchaseID");
-
-                    b.ToTable("PurchaseExpenses");
-                });
-
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseExpenseDetails", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("CreatedByUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreationDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("ItemPrice")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("PerExpense")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("PerTamamShud")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("PurchaseDetailItemID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("PurchaseExpenseID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("TotalExpense")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("TotalTamamShud")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("CreatedByUserId");
-
-                    b.HasIndex("PurchaseDetailItemID");
-
-                    b.HasIndex("PurchaseExpenseID");
-
-                    b.ToTable("PurchaseExpenseDetails");
-                });
-
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseVariousExpenses", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("AccountID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CreatedByUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreationDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("CurrencyID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("PurchaseExpenseID")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("AccountID");
-
-                    b.HasIndex("CreatedByUserId");
-
-                    b.HasIndex("CurrencyID");
-
-                    b.HasIndex("PurchaseExpenseID");
-
-                    b.ToTable("PurchaseVariousExpenses");
-                });
-
             modelBuilder.Entity("AccountingSystem.Models.Sales.SaleDetails", b =>
                 {
                     b.Property<int>("ID")
@@ -1197,6 +1070,9 @@ namespace AccountingSystem.Migrations
                     b.Property<int>("SaleID")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("StockItemId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("TEXT");
 
@@ -1213,6 +1089,8 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("ItemID");
 
                     b.HasIndex("SaleID");
+
+                    b.HasIndex("StockItemId");
 
                     b.HasIndex("UnitConversionID");
 
@@ -1274,6 +1152,43 @@ namespace AccountingSystem.Migrations
                     b.ToTable("Sales");
                 });
 
+            modelBuilder.Entity("AccountingSystem.Models.Settings.CompanyInformation", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FirstPhone")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Logo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SecondPhone")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("Settings");
+                });
+
             modelBuilder.Entity("AccountingSystem.Models.Settings.Currency", b =>
                 {
                     b.Property<int>("ID")
@@ -1303,28 +1218,6 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Currencies");
-
-                    b.HasData(
-                        new
-                        {
-                            ID = 1,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 870, DateTimeKind.Local).AddTicks(7096),
-                            CurrencyName = "افغانۍ",
-                            CurrencySymbole = "AFN",
-                            IsActive = true,
-                            IsMainCurrency = true
-                        },
-                        new
-                        {
-                            ID = 2,
-                            CreatedByUserId = "f5b9b7e7-2d3a-4b4d-a1b5-1b3f2a7a9e01",
-                            CreationDate = new DateTime(2026, 8, 29, 14, 52, 33, 870, DateTimeKind.Local).AddTicks(7103),
-                            CurrencyName = "ډالر",
-                            CurrencySymbole = "USD",
-                            IsActive = true,
-                            IsMainCurrency = false
-                        });
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Settings.CurrencyExchange", b =>
@@ -1363,6 +1256,157 @@ namespace AccountingSystem.Migrations
                     b.HasIndex("SubCurrencyID");
 
                     b.ToTable("CurrencyExchanges");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.Share", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.ToTable("Shares");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.SharesCalculator", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DividableAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Expences")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MainCurrencyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("OthersLoans")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("OurLoans")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Payables")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Purchases")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Receivables")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("SaleProfit")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Saleries")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Sales")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("MainCurrencyId");
+
+                    b.ToTable("SharesCalculators");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.SharesDivider", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Percentage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ShareAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ShareId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SharesCalculatorID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Weight")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("SharesCalculatorID", "ShareId")
+                        .IsUnique();
+
+                    b.ToTable("SharesDividers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1475,6 +1519,29 @@ namespace AccountingSystem.Migrations
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("TransactionType");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Accounting.MonthlySalery", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Accounts.Account", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AccountingSystem.Models.Accounts.Account", "TreasureAccount")
+                        .WithMany()
+                        .HasForeignKey("TreasureAccountID");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("TreasureAccount");
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Accounts.Account", b =>
@@ -1786,81 +1853,6 @@ namespace AccountingSystem.Migrations
                     b.Navigation("Warehouse");
                 });
 
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseExpences", b =>
-                {
-                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
-                        .WithMany()
-                        .HasForeignKey("CreatedByUserId");
-
-                    b.HasOne("AccountingSystem.Models.Purchase.Purchase", "Purchase")
-                        .WithMany()
-                        .HasForeignKey("PurchaseID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CreatedByUser");
-
-                    b.Navigation("Purchase");
-                });
-
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseExpenseDetails", b =>
-                {
-                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
-                        .WithMany()
-                        .HasForeignKey("CreatedByUserId");
-
-                    b.HasOne("AccountingSystem.Models.Purchase.PurchaseDetails", "PurchaseDetails")
-                        .WithMany()
-                        .HasForeignKey("PurchaseDetailItemID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("AccountingSystem.Models.Purchase.PurchaseExpences", "PurchaseExpense")
-                        .WithMany()
-                        .HasForeignKey("PurchaseExpenseID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CreatedByUser");
-
-                    b.Navigation("PurchaseDetails");
-
-                    b.Navigation("PurchaseExpense");
-                });
-
-            modelBuilder.Entity("AccountingSystem.Models.Purchase.PurchaseVariousExpenses", b =>
-                {
-                    b.HasOne("AccountingSystem.Models.Accounts.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
-                        .WithMany()
-                        .HasForeignKey("CreatedByUserId");
-
-                    b.HasOne("AccountingSystem.Models.Settings.Currency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("AccountingSystem.Models.Purchase.PurchaseExpences", "PurchaseExpense")
-                        .WithMany()
-                        .HasForeignKey("PurchaseExpenseID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Account");
-
-                    b.Navigation("CreatedByUser");
-
-                    b.Navigation("Currency");
-
-                    b.Navigation("PurchaseExpense");
-                });
-
             modelBuilder.Entity("AccountingSystem.Models.Sales.SaleDetails", b =>
                 {
                     b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
@@ -1876,6 +1868,12 @@ namespace AccountingSystem.Migrations
                     b.HasOne("AccountingSystem.Models.Sales.Sales", "Sale")
                         .WithMany()
                         .HasForeignKey("SaleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AccountingSystem.Models.Inventory.StockBalance", "StockItem")
+                        .WithMany()
+                        .HasForeignKey("StockItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1896,6 +1894,8 @@ namespace AccountingSystem.Migrations
                     b.Navigation("Item");
 
                     b.Navigation("Sale");
+
+                    b.Navigation("StockItem");
 
                     b.Navigation("UnitConversion");
 
@@ -1925,6 +1925,15 @@ namespace AccountingSystem.Migrations
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Settings.CompanyInformation", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.Navigation("CreatedByUser");
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Settings.Currency", b =>
@@ -1959,6 +1968,81 @@ namespace AccountingSystem.Migrations
                     b.Navigation("MainCurrency");
 
                     b.Navigation("SubCurrency");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.Share", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Accounts.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Settings.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.SharesCalculator", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Settings.Currency", "MainCurrency")
+                        .WithMany()
+                        .HasForeignKey("MainCurrencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("MainCurrency");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Shares.SharesDivider", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Accounts.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Settings.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AccountingSystem.Models.Shares.SharesCalculator", "SharesCalculator")
+                        .WithMany()
+                        .HasForeignKey("SharesCalculatorID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("SharesCalculator");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AccountingSystem.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialMigration : Migration
+    public partial class InitialMigrations : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -73,6 +73,7 @@ namespace AccountingSystem.Migrations
                     FirstName = table.Column<string>(type: "TEXT", nullable: true),
                     LastName = table.Column<string>(type: "TEXT", nullable: true),
                     ProfilePhoto = table.Column<string>(type: "TEXT", nullable: true),
+                    RecoveryCode = table.Column<string>(type: "TEXT", nullable: true),
                     IsActive = table.Column<bool>(type: "INTEGER", nullable: false),
                     UserName = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
@@ -184,6 +185,31 @@ namespace AccountingSystem.Migrations
                     table.PrimaryKey("PK_Currencies", x => x.ID);
                     table.ForeignKey(
                         name: "FK_Currencies_User_CreatedByUserId",
+                        column: x => x.CreatedByUserId,
+                        principalTable: "User",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Settings",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", nullable: true),
+                    Address = table.Column<string>(type: "TEXT", nullable: true),
+                    FirstPhone = table.Column<string>(type: "TEXT", nullable: true),
+                    SecondPhone = table.Column<string>(type: "TEXT", nullable: true),
+                    Email = table.Column<string>(type: "TEXT", nullable: true),
+                    Logo = table.Column<string>(type: "TEXT", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Settings", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_Settings_User_CreatedByUserId",
                         column: x => x.CreatedByUserId,
                         principalTable: "User",
                         principalColumn: "Id");
@@ -372,6 +398,41 @@ namespace AccountingSystem.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Salery",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    EmployeeID = table.Column<int>(type: "INTEGER", nullable: false),
+                    TreasureAccountID = table.Column<int>(type: "INTEGER", nullable: true),
+                    Month = table.Column<int>(type: "INTEGER", nullable: false),
+                    Remarks = table.Column<string>(type: "TEXT", nullable: true),
+                    GivenAmount = table.Column<decimal>(type: "TEXT", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Salery", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_Salery_Accounts_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Accounts",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Salery_Accounts_TreasureAccountID",
+                        column: x => x.TreasureAccountID,
+                        principalTable: "Accounts",
+                        principalColumn: "ID");
+                    table.ForeignKey(
+                        name: "FK_Salery_User_CreatedByUserId",
+                        column: x => x.CreatedByUserId,
+                        principalTable: "User",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AccountBalances",
                 columns: table => new
                 {
@@ -524,6 +585,80 @@ namespace AccountingSystem.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Shares",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    AccountId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CurrencyId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Amount = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Remarks = table.Column<string>(type: "TEXT", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Shares", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_Shares_Accounts_AccountId",
+                        column: x => x.AccountId,
+                        principalTable: "Accounts",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Shares_Currencies_CurrencyId",
+                        column: x => x.CurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Shares_User_CreatedByUserId",
+                        column: x => x.CreatedByUserId,
+                        principalTable: "User",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SharesCalculators",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    StartDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    Expences = table.Column<decimal>(type: "TEXT", nullable: false),
+                    OurLoans = table.Column<decimal>(type: "TEXT", nullable: false),
+                    OthersLoans = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Purchases = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Sales = table.Column<decimal>(type: "TEXT", nullable: false),
+                    SaleProfit = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Saleries = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Payables = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Receivables = table.Column<decimal>(type: "TEXT", nullable: false),
+                    DividableAmount = table.Column<decimal>(type: "TEXT", nullable: false),
+                    MainCurrencyId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Remarks = table.Column<string>(type: "TEXT", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SharesCalculators", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_SharesCalculators_Currencies_MainCurrencyId",
+                        column: x => x.MainCurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SharesCalculators_User_CreatedByUserId",
+                        column: x => x.CreatedByUserId,
+                        principalTable: "User",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Items",
                 columns: table => new
                 {
@@ -603,28 +738,46 @@ namespace AccountingSystem.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PurchaseExpenses",
+                name: "SharesDividers",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    PurchaseID = table.Column<int>(type: "INTEGER", nullable: false),
+                    Amount = table.Column<decimal>(type: "TEXT", nullable: false),
+                    ShareAmount = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Weight = table.Column<decimal>(type: "TEXT", nullable: false),
+                    Percentage = table.Column<decimal>(type: "TEXT", nullable: false),
                     Remarks = table.Column<string>(type: "TEXT", nullable: true),
-                    TotalExpense = table.Column<decimal>(type: "TEXT", nullable: false),
+                    AccountId = table.Column<int>(type: "INTEGER", nullable: false),
+                    ShareId = table.Column<int>(type: "INTEGER", nullable: true),
+                    CurrencyId = table.Column<int>(type: "INTEGER", nullable: false),
+                    SharesCalculatorID = table.Column<int>(type: "INTEGER", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
                     CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_PurchaseExpenses", x => x.ID);
+                    table.PrimaryKey("PK_SharesDividers", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_PurchaseExpenses_Purchases_PurchaseID",
-                        column: x => x.PurchaseID,
-                        principalTable: "Purchases",
+                        name: "FK_SharesDividers_Accounts_AccountId",
+                        column: x => x.AccountId,
+                        principalTable: "Accounts",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_PurchaseExpenses_User_CreatedByUserId",
+                        name: "FK_SharesDividers_Currencies_CurrencyId",
+                        column: x => x.CurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SharesDividers_SharesCalculators_SharesCalculatorID",
+                        column: x => x.SharesCalculatorID,
+                        principalTable: "SharesCalculators",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SharesDividers_User_CreatedByUserId",
                         column: x => x.CreatedByUserId,
                         principalTable: "User",
                         principalColumn: "Id");
@@ -637,7 +790,7 @@ namespace AccountingSystem.Migrations
                     ID = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     ItemID = table.Column<int>(type: "INTEGER", nullable: false),
-                    Price = table.Column<decimal>(type: "TEXT", nullable: false),
+                    SalePrice = table.Column<decimal>(type: "TEXT", nullable: false),
                     Remarks = table.Column<string>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
                     CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
@@ -668,6 +821,7 @@ namespace AccountingSystem.Migrations
                     Remarks = table.Column<string>(type: "TEXT", nullable: true),
                     WarehouseID = table.Column<int>(type: "INTEGER", nullable: false),
                     ItemID = table.Column<int>(type: "INTEGER", nullable: false),
+                    PurchaseBaseCurrencyPrice = table.Column<decimal>(type: "TEXT", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
                     CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
                 },
@@ -738,48 +892,6 @@ namespace AccountingSystem.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PurchaseVariousExpenses",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    PurchaseExpenseID = table.Column<int>(type: "INTEGER", nullable: false),
-                    AccountID = table.Column<int>(type: "INTEGER", nullable: false),
-                    CurrencyID = table.Column<int>(type: "INTEGER", nullable: false),
-                    Amount = table.Column<decimal>(type: "TEXT", nullable: false),
-                    Remarks = table.Column<string>(type: "TEXT", nullable: true),
-                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PurchaseVariousExpenses", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_PurchaseVariousExpenses_Accounts_AccountID",
-                        column: x => x.AccountID,
-                        principalTable: "Accounts",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PurchaseVariousExpenses_Currencies_CurrencyID",
-                        column: x => x.CurrencyID,
-                        principalTable: "Currencies",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PurchaseVariousExpenses_PurchaseExpenses_PurchaseExpenseID",
-                        column: x => x.PurchaseExpenseID,
-                        principalTable: "PurchaseExpenses",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PurchaseVariousExpenses_User_CreatedByUserId",
-                        column: x => x.CreatedByUserId,
-                        principalTable: "User",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
                 name: "PurchaseDetails",
                 columns: table => new
                 {
@@ -837,6 +949,7 @@ namespace AccountingSystem.Migrations
                     ID = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     ItemID = table.Column<int>(type: "INTEGER", nullable: false),
+                    StockItemId = table.Column<int>(type: "INTEGER", nullable: false),
                     SaleID = table.Column<int>(type: "INTEGER", nullable: false),
                     Quantity = table.Column<decimal>(type: "TEXT", nullable: false),
                     PerPrice = table.Column<decimal>(type: "TEXT", nullable: false),
@@ -861,6 +974,12 @@ namespace AccountingSystem.Migrations
                         name: "FK_SalesDetails_Sales_SaleID",
                         column: x => x.SaleID,
                         principalTable: "Sales",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SalesDetails_StockBalances_StockItemId",
+                        column: x => x.StockItemId,
+                        principalTable: "StockBalances",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -924,44 +1043,6 @@ namespace AccountingSystem.Migrations
                         principalColumn: "Id");
                 });
 
-            migrationBuilder.CreateTable(
-                name: "PurchaseExpenseDetails",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    PurchaseExpenseID = table.Column<int>(type: "INTEGER", nullable: false),
-                    PurchaseDetailItemID = table.Column<int>(type: "INTEGER", nullable: false),
-                    PerExpense = table.Column<decimal>(type: "TEXT", nullable: false),
-                    TotalExpense = table.Column<decimal>(type: "TEXT", nullable: false),
-                    PerTamamShud = table.Column<decimal>(type: "TEXT", nullable: false),
-                    TotalTamamShud = table.Column<decimal>(type: "TEXT", nullable: false),
-                    ItemPrice = table.Column<decimal>(type: "TEXT", nullable: false),
-                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    CreatedByUserId = table.Column<string>(type: "TEXT", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PurchaseExpenseDetails", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_PurchaseExpenseDetails_PurchaseDetails_PurchaseDetailItemID",
-                        column: x => x.PurchaseDetailItemID,
-                        principalTable: "PurchaseDetails",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PurchaseExpenseDetails_PurchaseExpenses_PurchaseExpenseID",
-                        column: x => x.PurchaseExpenseID,
-                        principalTable: "PurchaseExpenses",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_PurchaseExpenseDetails_User_CreatedByUserId",
-                        column: x => x.CreatedByUserId,
-                        principalTable: "User",
-                        principalColumn: "Id");
-                });
-
             migrationBuilder.InsertData(
                 table: "AccountTypes",
                 columns: new[] { "ID", "Name" },
@@ -998,7 +1079,9 @@ namespace AccountingSystem.Migrations
                     { 11, "د حسابونو تبادله" },
                     { 12, "خرید مصرف" },
                     { 13, "متفرقه عواید" },
-                    { 14, "مصارف" }
+                    { 14, "مصارف" },
+                    { 15, "معاش" },
+                    { 16, "د ونډو وېش" }
                 });
 
             migrationBuilder.InsertData(
@@ -1027,7 +1110,7 @@ namespace AccountingSystem.Migrations
                     { 7, "فروش" },
                     { 8, "فروش واپسي" },
                     { 9, "ضایعات" },
-                    { 10, "خرید تغیر" },
+                    { 10, "خرید واپسي" },
                     { 11, "فروش تغیر" },
                     { 12, "ګدام ته انتقال" },
                     { 13, "خرید تغیر منفي" }
@@ -1159,31 +1242,6 @@ namespace AccountingSystem.Migrations
                 column: "WarehouseID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PurchaseExpenseDetails_CreatedByUserId",
-                table: "PurchaseExpenseDetails",
-                column: "CreatedByUserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseExpenseDetails_PurchaseDetailItemID",
-                table: "PurchaseExpenseDetails",
-                column: "PurchaseDetailItemID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseExpenseDetails_PurchaseExpenseID",
-                table: "PurchaseExpenseDetails",
-                column: "PurchaseExpenseID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseExpenses_CreatedByUserId",
-                table: "PurchaseExpenses",
-                column: "CreatedByUserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseExpenses_PurchaseID",
-                table: "PurchaseExpenses",
-                column: "PurchaseID");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Purchases_AccountID",
                 table: "Purchases",
                 column: "AccountID");
@@ -1199,26 +1257,6 @@ namespace AccountingSystem.Migrations
                 column: "CurrencyID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PurchaseVariousExpenses_AccountID",
-                table: "PurchaseVariousExpenses",
-                column: "AccountID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseVariousExpenses_CreatedByUserId",
-                table: "PurchaseVariousExpenses",
-                column: "CreatedByUserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseVariousExpenses_CurrencyID",
-                table: "PurchaseVariousExpenses",
-                column: "CurrencyID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PurchaseVariousExpenses_PurchaseExpenseID",
-                table: "PurchaseVariousExpenses",
-                column: "PurchaseExpenseID");
-
-            migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
                 table: "Role",
                 column: "NormalizedName",
@@ -1228,6 +1266,21 @@ namespace AccountingSystem.Migrations
                 name: "IX_RoleClaim_RoleId",
                 table: "RoleClaim",
                 column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Salery_CreatedByUserId",
+                table: "Salery",
+                column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Salery_EmployeeID",
+                table: "Salery",
+                column: "EmployeeID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Salery_TreasureAccountID",
+                table: "Salery",
+                column: "TreasureAccountID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Sales_AccountID",
@@ -1260,6 +1313,11 @@ namespace AccountingSystem.Migrations
                 column: "SaleID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesDetails_StockItemId",
+                table: "SalesDetails",
+                column: "StockItemId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesDetails_UnitConversionID",
                 table: "SalesDetails",
                 column: "UnitConversionID");
@@ -1268,6 +1326,57 @@ namespace AccountingSystem.Migrations
                 name: "IX_SalesDetails_WarehouseID",
                 table: "SalesDetails",
                 column: "WarehouseID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Settings_CreatedByUserId",
+                table: "Settings",
+                column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shares_AccountId",
+                table: "Shares",
+                column: "AccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shares_CreatedByUserId",
+                table: "Shares",
+                column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Shares_CurrencyId",
+                table: "Shares",
+                column: "CurrencyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesCalculators_CreatedByUserId",
+                table: "SharesCalculators",
+                column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesCalculators_MainCurrencyId",
+                table: "SharesCalculators",
+                column: "MainCurrencyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesDividers_AccountId",
+                table: "SharesDividers",
+                column: "AccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesDividers_CreatedByUserId",
+                table: "SharesDividers",
+                column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesDividers_CurrencyId",
+                table: "SharesDividers",
+                column: "CurrencyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SharesDividers_SharesCalculatorID_ShareId",
+                table: "SharesDividers",
+                columns: new[] { "SharesCalculatorID", "ShareId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_StockBalances_CreatedByUserId",
@@ -1382,16 +1491,25 @@ namespace AccountingSystem.Migrations
                 name: "JournalEntries");
 
             migrationBuilder.DropTable(
-                name: "PurchaseExpenseDetails");
-
-            migrationBuilder.DropTable(
-                name: "PurchaseVariousExpenses");
+                name: "PurchaseDetails");
 
             migrationBuilder.DropTable(
                 name: "RoleClaim");
 
             migrationBuilder.DropTable(
+                name: "Salery");
+
+            migrationBuilder.DropTable(
                 name: "SalesDetails");
+
+            migrationBuilder.DropTable(
+                name: "Settings");
+
+            migrationBuilder.DropTable(
+                name: "Shares");
+
+            migrationBuilder.DropTable(
+                name: "SharesDividers");
 
             migrationBuilder.DropTable(
                 name: "StockTransactions");
@@ -1418,13 +1536,13 @@ namespace AccountingSystem.Migrations
                 name: "JournalEntryTransactionTypes");
 
             migrationBuilder.DropTable(
-                name: "PurchaseDetails");
-
-            migrationBuilder.DropTable(
-                name: "PurchaseExpenses");
+                name: "Purchases");
 
             migrationBuilder.DropTable(
                 name: "Sales");
+
+            migrationBuilder.DropTable(
+                name: "SharesCalculators");
 
             migrationBuilder.DropTable(
                 name: "StockBalances");
@@ -1433,19 +1551,10 @@ namespace AccountingSystem.Migrations
                 name: "StockTransactionTypes");
 
             migrationBuilder.DropTable(
-                name: "Role");
-
-            migrationBuilder.DropTable(
                 name: "UnitConversion");
 
             migrationBuilder.DropTable(
-                name: "Purchases");
-
-            migrationBuilder.DropTable(
-                name: "WareHouses");
-
-            migrationBuilder.DropTable(
-                name: "Items");
+                name: "Role");
 
             migrationBuilder.DropTable(
                 name: "Accounts");
@@ -1454,13 +1563,19 @@ namespace AccountingSystem.Migrations
                 name: "Currencies");
 
             migrationBuilder.DropTable(
+                name: "WareHouses");
+
+            migrationBuilder.DropTable(
+                name: "Items");
+
+            migrationBuilder.DropTable(
+                name: "AccountTypes");
+
+            migrationBuilder.DropTable(
                 name: "Categories");
 
             migrationBuilder.DropTable(
                 name: "Units");
-
-            migrationBuilder.DropTable(
-                name: "AccountTypes");
 
             migrationBuilder.DropTable(
                 name: "User");
