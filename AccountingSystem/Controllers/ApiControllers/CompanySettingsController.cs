@@ -46,13 +46,34 @@ public class CompanySettingsController(ApplicationDbContext context) : Controlle
             return Unauthorized();
         }
 
-        if ((request.RemoveLogo && request.Logo != null) || (request.Logo != null && !IsValidLogo(request.Logo)))
+        if (string.IsNullOrWhiteSpace(request.Address))
+        {
+            return BadRequest("د شرکت پته اړینه ده.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.FirstPhone))
+        {
+            return BadRequest("د شرکت لومړۍ د اړیکې شمېره اړینه ده.");
+        }
+
+        if (request.RemoveLogo)
+        {
+            return BadRequest("د شرکت لوګو اړین دی.");
+        }
+
+        if (request.Logo != null && !IsValidLogo(request.Logo))
         {
             return BadRequest("د لوګو لپاره تر ۱ مېګابایټ پورې PNG یا JPEG انځور انتخاب کړئ.");
         }
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
         var information = await _context.Settings.OrderBy(x => x.ID).FirstOrDefaultAsync(cancellationToken);
+        var logo = request.Logo ?? information?.Logo;
+        if (string.IsNullOrWhiteSpace(logo) || !IsValidLogo(logo))
+        {
+            return BadRequest("د شرکت لوګو اړین دی. د PNG یا JPEG انځور انتخاب کړئ.");
+        }
+
         if (information == null)
         {
             information = new CompanyInformation()
@@ -64,18 +85,11 @@ public class CompanySettingsController(ApplicationDbContext context) : Controlle
         }
 
         information.Name = request.Name.Trim();
-        information.Address = request.Address?.Trim();
-        information.FirstPhone = request.FirstPhone?.Trim();
+        information.Address = request.Address.Trim();
+        information.FirstPhone = request.FirstPhone.Trim();
         information.SecondPhone = request.SecondPhone?.Trim();
         information.Email = request.Email?.Trim();
-        if (request.RemoveLogo)
-        {
-            information.Logo = null;
-        }
-        else if (request.Logo != null)
-        {
-            information.Logo = request.Logo;
-        }
+        information.Logo = logo;
 
         await _context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

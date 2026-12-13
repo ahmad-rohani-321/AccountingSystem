@@ -51,7 +51,19 @@ public class SetupController(ApplicationDbContext context, UserManager<User> use
         {
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                ModelState.AddModelError(string.Empty, error.Code switch
+                {
+                    nameof(IdentityErrorDescriber.PasswordTooShort) => "پټ نوم باید لږ تر لږه ۶ توري ولري.",
+                    nameof(IdentityErrorDescriber.PasswordRequiresUpper) => "پټ نوم باید لږ تر لږه یو لوی انګلیسي توری (A–Z) ولري.",
+                    nameof(IdentityErrorDescriber.PasswordRequiresLower) => "پټ نوم باید لږ تر لږه یو کوچنی انګلیسي توری (a–z) ولري.",
+                    nameof(IdentityErrorDescriber.PasswordRequiresDigit) => "پټ نوم باید لږ تر لږه یوه شمېره ولري.",
+                    nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) => "پټ نوم باید لږ تر لږه یوه ځانګړې نښه ولري.",
+                    nameof(IdentityErrorDescriber.InvalidUserName) => "سم یوزر نوم ولیکئ.",
+                    nameof(IdentityErrorDescriber.InvalidEmail) => "د مدیر سم ایمېل ولیکئ.",
+                    nameof(IdentityErrorDescriber.DuplicateUserName) => "دا یوزر نوم مخکې ثبت شوی دی.",
+                    nameof(IdentityErrorDescriber.DuplicateEmail) => "دا ایمېل مخکې ثبت شوی دی.",
+                    _ => "د مدیر حساب جوړ نه شو. معلومات وګورئ او بیا هڅه وکړئ."
+                });
             }
             return View(request);
         }
@@ -59,10 +71,7 @@ public class SetupController(ApplicationDbContext context, UserManager<User> use
         result = await userManager.AddToRoleAsync(user, SystemRoles.Administrator);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors)
-            {
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
+            ModelState.AddModelError(string.Empty, "د مدیر صلاحیت ثبت نه شو. بیا هڅه وکړئ.");
             return View(request);
         }
 

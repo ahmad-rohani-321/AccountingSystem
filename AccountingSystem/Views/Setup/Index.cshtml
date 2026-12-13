@@ -4,7 +4,7 @@
     ViewData["Title"] = "لومړني تنظیمات";
 }
 
-<form asp-controller="Setup" asp-action="Index" method="post">
+<form id="setupForm" asp-controller="Setup" asp-action="Index" method="post">
     <h2 class="h4 mb-3">د مدیر حساب</h2>
     <div class="row g-3 mb-4">
         <div class="col-sm-6">
@@ -63,3 +63,55 @@
     </div>
     <button type="submit" class="btn btn-primary w-100">تنظیمات ثبت کړئ</button>
 </form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+    <script>
+        var setupFormValidator = new JustValidate("#setupForm");
+        setupFormValidator.addField("#FirstName", [
+            { rule: "required", errorMessage: "نوم ولیکئ." },
+            { rule: "maxLength", value: 100, errorMessage: "نوم تر ۱۰۰ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#LastName", [
+            { rule: "required", errorMessage: "تخلص ولیکئ." },
+            { rule: "maxLength", value: 100, errorMessage: "تخلص تر ۱۰۰ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#UserName", [
+            { rule: "required", errorMessage: "یوزر نوم ولیکئ." },
+            { rule: "maxLength", value: 100, errorMessage: "یوزر نوم تر ۱۰۰ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#Email", [
+            { rule: "required", errorMessage: "د مدیر ایمېل ولیکئ." },
+            { rule: "email", errorMessage: "سم ایمېل ولیکئ." },
+            { rule: "maxLength", value: 254, errorMessage: "ایمېل تر ۲۵۴ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#Password", [
+            { rule: "required", errorMessage: "پټ نوم ولیکئ." },
+            { rule: "minLength", value: 6, errorMessage: "پټ نوم باید لږ تر لږه ۶ توري ولري." },
+            { rule: "customRegexp", value: /[A-Z]/, errorMessage: "پټ نوم باید لږ تر لږه یو لوی انګلیسي توری (A–Z) ولري." },
+            { rule: "customRegexp", value: /[a-z]/, errorMessage: "پټ نوم باید لږ تر لږه یو کوچنی انګلیسي توری (a–z) ولري." },
+            { rule: "customRegexp", value: /[0-9]/, errorMessage: "پټ نوم باید لږ تر لږه یوه شمېره ولري." },
+            { rule: "customRegexp", value: /[^a-zA-Z0-9]/, errorMessage: "پټ نوم باید لږ تر لږه یوه ځانګړې نښه ولري." },
+            { rule: "maxLength", value: 128, errorMessage: "پټ نوم تر ۱۲۸ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#ConfirmPassword", [
+            { rule: "required", errorMessage: "پټ نوم بیا ولیکئ." },
+            { validator: function(value) { return value === $("#Password").val(); }, errorMessage: "پټ نومونه سره برابر نه دي." }
+        ]);
+        setupFormValidator.addField("#RecoveryCode", [
+            { rule: "required", errorMessage: "د بېرته ترلاسه کولو کوډ ولیکئ." },
+            { rule: "customRegexp", value: /^[0-9]{6,10}$/, errorMessage: "کوډ باید له ۶ څخه تر ۱۰ پورې عددونه ولري." }
+        ]);
+        setupFormValidator.addField("#Company_Name", [
+            { rule: "required", errorMessage: "د شرکت نوم ولیکئ." },
+            { rule: "maxLength", value: 200, errorMessage: "د شرکت نوم تر ۲۰۰ تورو اوږد نه شي کېدای." }
+        ]);
+        setupFormValidator.addField("#Company_Email", [
+            { validator: function(value) { return value === "" || /^[^\s\x40]+\x40[^\s\x40]+$/.test(value); }, errorMessage: "د شرکت سم ایمېل ولیکئ." }
+        ]);
+        setupFormValidator.onSuccess(function(event) {
+            event.target.submit();
+        });
+    </script>
+}
