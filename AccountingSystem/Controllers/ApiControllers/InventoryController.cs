@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Text.Json;
+using System.Xml;
 
 namespace AccountingSystem.Controllers.ApiControllers
 {
@@ -734,6 +736,286 @@ namespace AccountingSystem.Controllers.ApiControllers
         }
 
         [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
+        [HttpGet("DownloadItemTemplate")]
+        public async Task<IActionResult> DownloadItemTemplate(CancellationToken cancellationToken)
+        {
+            var categories = await _context.Categories.Where(x => x.IsActive).OrderBy(x => x.Name)
+                .Select(x => new { x.ID, x.Name }).ToListAsync(cancellationToken);
+            var units = await _context.Units.Where(x => x.IsActive).OrderBy(x => x.Name)
+                .Select(x => new { x.ID, x.Name }).ToListAsync(cancellationToken);
+            return File(ItemImportWorkbook.Create(categories.Select(x => (x.ID, x.Name)), units.Select(x => (x.ID, x.Name))),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "items-template.xlsx");
+        }
+
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
+        [HttpPost("ReadItemWorkbook")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(ItemImportWorkbook.MaxFileSize + 65536)]
+        public IActionResult ReadItemWorkbook(IFormFile file)
+        {
+            if (file == null || file.Length == 0 || file.Length > ItemImportWorkbook.MaxFileSize ||
+                !string.Equals(Path.GetExtension(file.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest("تر ۵ مېګابایټ پورې د اېکسل (XLSX) فایل انتخاب کړئ.");
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream();
+                var rows = ItemImportWorkbook.Read(stream);
+                return rows.Count == 0 ? BadRequest("په اېکسل فایل کې جنس نه دی لیکل شوی.") : Ok(rows);
+            }
+            catch (Exception ex) when (ex is InvalidDataException or XmlException or IOException)
+            {
+                return BadRequest("د اېکسل فایل لوستل نه شو. همدا نمونه وکاروئ او تر ۵۰۰ پورې اجناس پکې ولیکئ.");
+            }
+        }
+
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
+        [HttpGet("GetBulkItemOptions")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> GetBulkItemOptions(CancellationToken cancellationToken)
+        {
+            var categories = await _context.Categories.Where(x => x.IsActive).OrderBy(x => x.Name)
+                .Select(x => new { Id = x.ID, x.Name }).ToListAsync(cancellationToken);
+            var units = await _context.Units.Where(x => x.IsActive).OrderBy(x => x.Name)
+                .Select(x => new { Id = x.ID, x.Name }).ToListAsync(cancellationToken);
+            var existingItems = await _context.Items.Select(x => new { Name = x.NativeName, Code = x.SKU, SerialNo = x.SerialNumber })
+                .ToListAsync(cancellationToken);
+
+            return Ok(new { Categories = categories, Units = units, ExistingItems = existingItems });
+        }
+
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
+        [HttpPost("CreateItems")]
+        [Consumes("application/json")]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> CreateItems(List<ItemsViewModel> request, CancellationToken cancellationToken)
+        {
+            return SaveBulkItems(request, new Dictionary<int, IFormFile>(), cancellationToken);
+        }
+
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
+        [HttpPost("CreateItems")]
+        [Consumes("multipart/form-data")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(30 * 1024 * 1024)]
+        public async Task<IActionResult> CreateItemsWithImages([FromForm] string items, CancellationToken cancellationToken)
+        {
+            List<ItemsViewModel> request;
+            try
+            {
+                request = JsonSerializer.Deserialize<List<ItemsViewModel>>(items ?? "", new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            }
+            catch (JsonException)
+            {
+                return BadRequest("د اجناسو معلومات سم نه دي.");
+            }
+
+            var images = new Dictionary<int, IFormFile>();
+            var files = (await Request.ReadFormAsync(cancellationToken)).Files;
+            if (files.Sum(file => file.Length) > 25 * 1024 * 1024)
+            {
+                return BadRequest("د ټولو عکسونو اندازه باید تر ۲۵ مېګابایټ پورې وي.");
+            }
+
+            foreach (var file in files)
+            {
+                if (!int.TryParse(file.Name, out var index) || index < 0 || index >= (request?.Count ?? 0) ||
+                    !images.TryAdd(index, file))
+                {
+                    return BadRequest("عکس له سم قطار سره وتړئ.");
+                }
+
+                if (!await IsValidBulkItemImage(file, cancellationToken))
+                {
+                    return BadRequest($"{index + 1} قطار: تر ۵ مېګابایټ پورې PNG، JPG یا JPEG عکس انتخاب کړئ.");
+                }
+            }
+
+            return await SaveBulkItems(request, images, cancellationToken);
+        }
+
+        private async Task<IActionResult> SaveBulkItems(List<ItemsViewModel> request, Dictionary<int, IFormFile> images, CancellationToken cancellationToken)
+        {
+            if (request == null || request.Count == 0 || request.Count > ItemImportWorkbook.MaxRows)
+            {
+                return BadRequest("له ۱ څخه تر ۵۰۰ پورې اجناس ثبت کړئ.");
+            }
+
+            string user = _accessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            var existing = await _context.Items.Select(x => new { x.NativeName, x.SKU, x.SerialNumber }).ToListAsync(cancellationToken);
+            var names = existing.Select(x => x.NativeName?.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var codes = existing.Select(x => x.SKU?.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var serialNumbers = existing.Select(x => x.SerialNumber?.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var categories = (await _context.Categories.Where(x => x.IsActive).Select(x => x.ID).ToListAsync(cancellationToken)).ToHashSet();
+            var units = (await _context.Units.Where(x => x.IsActive).Select(x => x.ID).ToListAsync(cancellationToken)).ToHashSet();
+            var date = DateTime.Now;
+            var uploads = new List<(IFormFile File, string Name)>();
+
+            for (var index = 0; index < request.Count; index++)
+            {
+                var item = request[index];
+                var row = index + 1;
+                if (item == null || string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Code))
+                {
+                    return BadRequest($"{row} قطار: د جنس نوم او کوډ اړین دي.");
+                }
+
+                var name = item.Name.Trim();
+                var code = item.Code.Trim();
+                var serialNo = string.IsNullOrWhiteSpace(item.SerialNo) ? null : item.SerialNo.Trim();
+                if (!names.Add(name))
+                {
+                    return BadRequest($"{row} قطار: د جنس نوم تکراري دی.");
+                }
+                if (!codes.Add(code))
+                {
+                    return BadRequest($"{row} قطار: د جنس کوډ تکراري دی.");
+                }
+                if (serialNo != null && !serialNumbers.Add(serialNo))
+                {
+                    return BadRequest($"{row} قطار: سیریل نمبر تکراري دی.");
+                }
+                if (item.MinQuantity < 0 || !categories.Contains(item.CategoryId) || !units.Contains(item.MainUnitId))
+                {
+                    return BadRequest($"{row} قطار: کټیګوري، عمومي واحد او د کمښت اندازه اصلاح کړئ.");
+                }
+
+                var conversions = item.UnitConversions ?? [];
+                var usedUnits = new HashSet<int>() { item.MainUnitId };
+                if (conversions.Count > ItemImportWorkbook.MaxConversions || conversions.Any(x => x == null ||
+                    !units.Contains(x.SubUnitId) || !usedUnits.Add(x.SubUnitId) || x.MainUnitQuantity <= 0 || x.SubUnitQuantity <= 0))
+                {
+                    return BadRequest($"{row} قطار: فرعي واحدونه او د هغوی اندازې اصلاح کړئ.");
+                }
+
+                var newItem = new Item()
+                {
+                    NativeName = name,
+                    AliasName = item.SecondName?.Trim(),
+                    CategoryId = item.CategoryId,
+                    CreatedByUserId = user,
+                    CreationDate = date,
+                    Description = item.Description?.Trim(),
+                    ImageName = "default.png",
+                    IsActive = true,
+                    MinimumQuantity = item.MinQuantity,
+                    SerialNumber = serialNo,
+                    SKU = code,
+                    UnitId = item.MainUnitId
+                };
+                if (images.TryGetValue(index, out var image))
+                {
+                    newItem.ImageName = $"{Guid.NewGuid()}{Path.GetExtension(image.FileName).ToLowerInvariant()}";
+                    uploads.Add((image, newItem.ImageName));
+                }
+                _context.Items.Add(newItem);
+                _context.UnitConversion.Add(new UnitConversion()
+                {
+                    Item = newItem,
+                    CreatedByUserId = user,
+                    CreationDate = date,
+                    MainUnitId = newItem.UnitId,
+                    SubUnitID = newItem.UnitId,
+                    MainAmount = 1,
+                    SubAmount = 1,
+                    ExchangedAmount = 1,
+                    Remarks = string.Empty
+                });
+                foreach (var unit in conversions)
+                {
+                    decimal exchangedAmount;
+                    try
+                    {
+                        exchangedAmount = unit.SubUnitQuantity / unit.MainUnitQuantity;
+                    }
+                    catch (OverflowException)
+                    {
+                        return BadRequest($"{row} قطار: د فرعي واحد د بدلون اندازه سمه نه ده.");
+                    }
+                    if (exchangedAmount <= 0)
+                    {
+                        return BadRequest($"{row} قطار: د فرعي واحد د بدلون اندازه سمه نه ده.");
+                    }
+
+                    _context.UnitConversion.Add(new UnitConversion()
+                    {
+                        Item = newItem,
+                        CreatedByUserId = user,
+                        CreationDate = date,
+                        MainUnitId = newItem.UnitId,
+                        SubUnitID = unit.SubUnitId,
+                        MainAmount = unit.MainUnitQuantity,
+                        SubAmount = unit.SubUnitQuantity,
+                        ExchangedAmount = exchangedAmount,
+                        Remarks = unit.Remarks?.Trim() ?? string.Empty
+                    });
+                }
+                _context.UserHistories.Add(new Models.Identity.UserHistory()
+                {
+                    CreatedByUserId = user,
+                    CreationDate = date,
+                    Details = $"د {name} په نوم جنس اضافه سو.",
+                    ModelName = "اجناس"
+                });
+            }
+
+            var writtenFiles = new List<string>();
+            var committed = false;
+            try
+            {
+                if (uploads.Count > 0)
+                {
+                    var folder = Path.Combine(_environemnt.WebRootPath, "Items");
+                    Directory.CreateDirectory(folder);
+                    foreach (var upload in uploads)
+                    {
+                        var path = Path.Combine(folder, upload.Name);
+                        await using var stream = new FileStream(path, FileMode.CreateNew);
+                        writtenFiles.Add(path);
+                        await upload.File.CopyToAsync(stream, cancellationToken);
+                    }
+                }
+                await _context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                committed = true;
+                return Ok();
+            }
+            catch (Exception ex) when (ex is DbUpdateException or IOException or UnauthorizedAccessException)
+            {
+                return BadRequest("اجناس ثبت نه شول. معلومات وګورئ او بیا هڅه وکړئ.");
+            }
+            finally
+            {
+                if (!committed)
+                {
+                    foreach (var path in writtenFiles)
+                    {
+                        System.IO.File.Delete(path);
+                    }
+                }
+            }
+        }
+
+        private static async Task<bool> IsValidBulkItemImage(IFormFile file, CancellationToken cancellationToken)
+        {
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (extension is not (".png" or ".jpg" or ".jpeg") || file.Length < 8 || file.Length > 5 * 1024 * 1024)
+            {
+                return false;
+            }
+
+            using var stream = file.OpenReadStream();
+            var header = new byte[8];
+            await stream.ReadExactlyAsync(header, cancellationToken);
+            return extension == ".png"
+                ? header.AsSpan().SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
+                : header.AsSpan().StartsWith(new byte[] { 255, 216, 255 });
+        }
+
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Stock)]
 
         [HttpPut("UpdateItem")]
         public async Task<ActionResult> UpdateItem(ItemsViewModel request)
@@ -1022,7 +1304,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                         decimal basePrice = 0;
                         if (item.BaseCurrencyPurchasePrice > 0)
                         {
-                            basePrice = Math.Round(item.BaseCurrencyPurchasePrice / itemUnit.ExchangedAmount, 2);
+                            basePrice = Math.Round(item.BaseCurrencyPurchasePrice / itemUnit.MainAmount, Defaults.DefaultDecimals);
                         }
                         
                         var newEntry = await _context.StockBalances.AddAsync(new StockBalance()

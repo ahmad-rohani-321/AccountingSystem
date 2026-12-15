@@ -480,6 +480,12 @@
     <script src="~/lib/tabler/dist/js/tabler.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        $("#navbar-menu .nav-item.dropdown").has(".dropdown-item.active").each(function() {
+            $(this).children(".dropdown-toggle").addClass("show").attr("aria-expanded", "true");
+            $(this).children(".dropdown-menu").addClass("show");
+        });
+    </script>
     <script src="~/lib/datatables/js/dataTables.min.js"></script>
     <script src="~/lib/datatables/js/dataTables.bootstrap5.min.js"></script>
     <script src="~/js/listing-tables.js" asp-append-version="true"></script>

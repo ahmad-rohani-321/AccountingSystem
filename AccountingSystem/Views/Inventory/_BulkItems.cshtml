@@ -1,0 +1,57 @@
+<div class="modal fade" id="bulkItemsModal" aria-labelledby="bulkItemsTitle">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form id="bulkItemsForm" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title" id="bulkItemsTitle"><i class="fas fa-file-excel me-2" aria-hidden="true"></i> د اجناسو ډله‌ییز ثبت</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بندول"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary" id="selectBulkItemsFile">
+                        <i class="fas fa-file-upload me-2" aria-hidden="true"></i> د اېکسل فایل انتخاب کړئ
+                    </button>
+                    <input type="file" id="bulkItemsFile" accept=".xlsx" hidden />
+                    <button type="button" class="btn btn-icon btn-outline-secondary bulk-item-icon-button" id="addBulkItemRow"
+                            aria-label="قطار زیات کړئ" title="قطار زیات کړئ">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p class="text-muted">د کټیګورۍ او واحد لپاره په اېکسل کې هماغه نوم ولیکئ چې په سیسټم کې ثبت دی.</p>
+                <div class="alert alert-danger d-none" id="bulkItemsError" role="alert"></div>
+                <div class="table-responsive app-editor-table">
+                    <table class="table table-bordered table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>نوم</th>
+                                <th>دوهم نوم</th>
+                                <th>جنس کوډ</th>
+                                <th>سیریل نمبر</th>
+                                <th>تشریح</th>
+                                <th>د کمښت خبرتیا</th>
+                                <th>کټیګوري</th>
+                                <th>عمومي واحد</th>
+                                <th>فرعي واحدونه</th>
+                                <th>عکس (اختیاري)</th>
+                                <th>کړنې</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulkItemsRows"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" id="saveBulkItems">
+                    <i class="fas fa-save me-2" aria-hidden="true"></i> ثبت
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBulkItems">
+                    <i class="fas fa-undo me-2" aria-hidden="true"></i> پاکول
+                </button>
+                <button type="button" class="btn" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2" aria-hidden="true"></i> بندول
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

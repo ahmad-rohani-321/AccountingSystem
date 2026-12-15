@@ -9,6 +9,24 @@
         .item-image {
             width: 90px;
         }
+
+        .ts-dropdown.bulk-item-select-dropdown {
+            z-index: 1060;
+        }
+
+        #bulkItemsModal .modal-body {
+            overflow-x: hidden;
+        }
+
+        #bulkItemsModal .bulk-item-icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-inline-size: 2.5rem;
+            min-block-size: 2.5rem;
+            padding: .5rem;
+        }
+
     </style>
 }
 <div class="row row-deck row-cards">
@@ -20,6 +38,12 @@
             <button class="btn btn-primary mb-3" id="createNewItem">
                 نوی جنس
                 <i class="fas fa-plus ms-3"></i>
+            </button>
+            <button type="button" class="btn btn-outline-primary mb-3" id="openBulkItems">
+                د اجناسو ډله‌ییز ثبت <i class="fas fa-file-upload ms-2"></i>
+            </button>
+            <button type="button" class="btn btn-outline-primary mb-3" id="downloadItemTemplate">
+                د اېکسل نمونه <i class="fas fa-file-download ms-2"></i>
             </button>
             <table class="table table-hover table-bordered table-responsive table-striped">
                 <thead>
@@ -44,6 +68,8 @@
         </div>
     </div>
 </div>
+
+<partial name="_BulkItems" />
 
 @* start of create new Item modal *@
 <div class="modal fade" id="createItemModal">
@@ -115,7 +141,7 @@
                     <div class="row">
                         <div class="col">
                             <div class="mb-3">
-                                <label class="form-label" for="newCategory"> کټیګوري</label>
+                                <label class="form-label" for="newImage"> عکس</label>
                                 <input type="file" class="form-control" id="newImage" />
                             </div>
                         </div>
@@ -319,6 +345,7 @@
 @section Scripts{
 <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+<script src="~/js/inventory-bulk-items.js" asp-append-version="true"></script>
 <script>
 $(document).ready(function(){
     getItemsList();

@@ -6,6 +6,8 @@ namespace AccountingSystem.ViewModels
         public int SaleNo { get; set; }
         public DateTime SaleDate { get; set; }
         public string CustomerName { get; set; }
+        public string CustomerCode { get; set; }
+        public decimal? PreviousBalance { get; set; }
         public string CurrencyName { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal ReceivedAmount { get; set; }

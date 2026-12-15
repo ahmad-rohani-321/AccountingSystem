@@ -24,6 +24,15 @@ namespace AccountingSystem.Controllers
                     SaleNo = x.SaleNo,
                     SaleDate = x.CreationDate,
                     CustomerName = x.Account.Name,
+                    CustomerCode = x.Account.Code,
+                    PreviousBalance = context.JournalEntries
+                        .Where(entry => entry.AccountBalance.AccountID == x.AccountID &&
+                            entry.AccountBalance.CurrencyID == x.CurrencyID && entry.Credit > 0 &&
+                            ((entry.TransactionTypeID == 5 && entry.Remarks == ("فروش نمبر: " + x.SaleNo + " | " + (x.Remarks ?? ""))) ||
+                             (entry.TransactionTypeID == 8 && entry.Remarks.StartsWith("فروش تغیر شمېره: " + x.ID + " |"))))
+                        .OrderByDescending(entry => entry.ID)
+                        .Select(entry => (decimal?)(entry.Balance - entry.Credit))
+                        .FirstOrDefault(),
                     CurrencyName = x.Currency.CurrencyName,
                     TotalAmount = x.TotalAmount,
                     ReceivedAmount = x.ReceivedAmount,
@@ -45,6 +54,7 @@ namespace AccountingSystem.Controllers
                     Address = x.Address,
                     FirstPhone = x.FirstPhone,
                     SecondPhone = x.SecondPhone,
+                    Email = x.Email,
                     Logo = x.Logo
                 }).FirstOrDefaultAsync(cancellationToken);
 
