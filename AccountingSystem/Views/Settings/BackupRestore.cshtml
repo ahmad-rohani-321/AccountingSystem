@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "بیک‌اپ او بېرته راګرځول";
+    ViewData["settings"] = "active";
+    ViewData["BackupRestoreSettings"] = "active";
+}
+
+<div class="row row-cards">
+    <div class="col-12 col-lg-6">
+        <form class="card" id="downloadBackupForm">
+            @Html.AntiForgeryToken()
+            <div class="card-header">
+                <h3 class="card-title">بیک‌اپ</h3>
+            </div>
+            <div class="card-body">
+                <p>ډیټابېس او پورته شوي عکسونه په یوه کوډ شوي فایل کې ترلاسه کړئ.</p>
+                <label class="form-label required" for="downloadBackupPassword">د بیک‌اپ پټ نوم</label>
+                <input type="password" id="downloadBackupPassword" class="form-control mb-3" autocomplete="new-password" maxlength="128" />
+                <label class="form-label required" for="confirmBackupPassword">پټ نوم بیا ولیکئ</label>
+                <input type="password" id="confirmBackupPassword" class="form-control mb-3" autocomplete="new-password" maxlength="128" />
+                <button class="btn btn-primary" type="submit" id="downloadBackupButton">
+                    <i class="fas fa-download me-2" aria-hidden="true"></i> بیک‌اپ ښکته کړئ
+                </button>
+            </div>
+        </form>
+    </div>
+    <div class="col-12 col-lg-6">
+        <form class="card" id="restoreBackupForm">
+            @Html.AntiForgeryToken()
+            <div class="card-header">
+                <h3 class="card-title">معلومات بېرته راګرځول</h3>
+            </div>
+            <div class="card-body">
+                <label class="form-label required" for="backupFile">د بیک‌اپ فایل</label>
+                <input type="file" class="form-control mb-3" id="backupFile" accept=".asbackup,.zip" />
+                <label class="form-label" for="restoreBackupPassword">د بیک‌اپ پټ نوم</label>
+                <input type="password" class="form-control mb-3" id="restoreBackupPassword" autocomplete="off" maxlength="128" />
+                <p class="form-hint">د خوندي بیک‌اپ لپاره هماغه پټ نوم ولیکئ چې د ښکته کولو پر مهال مو ټاکلی و.</p>
+                <p class="text-muted">د بیک‌اپ ډیټابېس او عکسونه د اوسنیو معلوماتو ځای نیسي. د راګرځولو وروسته بیا ننوځئ.</p>
+                <button class="btn btn-outline-danger" id="restoreBackupButton" type="submit">
+                    <i class="fas fa-undo me-2" aria-hidden="true"></i> معلومات بېرته راوګرځوئ
+                </button>
+                <div class="alert d-none mt-3 mb-0" id="restoreBackupStatus" role="status"></div>
+            </div>
+        </form>
+    </div>
+    <div class="col-12 col-lg-6">
+        <form class="card border-danger" id="resetDataForm">
+            @Html.AntiForgeryToken()
+            <div class="card-header">
+                <h3 class="card-title">ټول معلومات پاکول</h3>
+            </div>
+            <div class="card-body">
+                <p>ټول حسابونه، ثبت شوي معلومات او پورته شوي عکسونه پاکېږي. سیسټم به د لومړنیو تنظیماتو پاڼې ته ولاړ شي.</p>
+                <label class="form-label required" for="resetDataPassword">د مدیر اوسنی پټ نوم</label>
+                <input type="password" class="form-control mb-3" id="resetDataPassword" autocomplete="current-password" />
+                <button class="btn btn-danger" type="submit" id="resetDataButton">
+                    <i class="fas fa-trash me-2" aria-hidden="true"></i> ټول معلومات پاک کړئ
+                </button>
+                <div class="alert d-none mt-3 mb-0" id="resetDataStatus" role="status"></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+    <script>
+        var resetDataForm = $("#resetDataForm");
+        var resetDataPassword = $("#resetDataPassword");
+        var resetDataButton = $("#resetDataButton");
+        var resetDataStatus = $("#resetDataStatus");
+        var resetDataValidator = new JustValidate("#resetDataForm");
+        resetDataValidator.addField("#resetDataPassword", [{
+            rule: "required",
+            errorMessage: "د مدیر اوسنی پټ نوم ولیکئ."
+        }]);
+        resetDataValidator.onSuccess(function(event) {
+            event.preventDefault();
+            if (resetDataButton.prop("disabled")) {
+                return;
+            }
+            sweetAlert("ټول معلومات پاک کړئ؟", "دغه کړنه ټول ثبت شوي معلومات، یوزران او عکسونه پاکوي.").then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                resetDataButton.add(resetDataPassword).prop("disabled", true);
+                resetDataStatus.removeClass("d-none alert-danger").addClass("alert-info").text("معلومات پاکېږي، لږ انتظار وکړئ.");
+                $.ajax({
+                    url: "/api/DataBackup/Reset",
+                    type: "POST",
+                    data: { password: resetDataPassword.val() },
+                    headers: { RequestVerificationToken: resetDataForm.find("input[name='__RequestVerificationToken']").val() },
+                    success: function(response) {
+                        resetDataStatus.removeClass("alert-info").addClass("alert-success").text(response.message);
+                        setTimeout(function() { window.location.assign(response.redirectUrl); }, 1200);
+                    },
+                    error: function(xhr) {
+                        var message = xhr.getResponseHeader("Content-Type")?.startsWith("text/plain") ? xhr.responseText : null;
+                        resetDataStatus.removeClass("alert-info").addClass("alert-danger")
+                            .text(message || "معلومات پاک نه شول. بیا هڅه وکړئ.");
+                        resetDataButton.add(resetDataPassword).prop("disabled", false);
+                    }
+                });
+            });
+        });
+
+        var downloadBackupForm = $("#downloadBackupForm");
+        var downloadBackupPassword = $("#downloadBackupPassword");
+        var confirmBackupPassword = $("#confirmBackupPassword");
+        var downloadBackupButton = $("#downloadBackupButton");
+        var downloadBackupValidator = new JustValidate("#downloadBackupForm");
+        downloadBackupValidator.addField("#downloadBackupPassword", [{
+            validator: function(value) { return value.trim().length > 0 && value.length >= 12 && value.length <= 128; },
+            errorMessage: "د بیک‌اپ پټ نوم باید له ۱۲ څخه تر ۱۲۸ تورو پورې وي."
+        }]).addField("#confirmBackupPassword", [{
+            validator: function(value) { return value.length > 0 && value === downloadBackupPassword.val(); },
+            errorMessage: "پټ نومونه سره برابر نه دي."
+        }]);
+        downloadBackupValidator.onSuccess(function(event) {
+            event.preventDefault();
+            downloadBackupButton.add(downloadBackupPassword).add(confirmBackupPassword).prop("disabled", true);
+            $.ajax({
+                url: "/api/DataBackup/Download",
+                type: "POST",
+                data: { password: downloadBackupPassword.val() },
+                headers: { RequestVerificationToken: downloadBackupForm.find("input[name='__RequestVerificationToken']").val() },
+                xhrFields: { responseType: "blob" },
+                success: function(file, _, xhr) {
+                    var name = /filename="?([^";]+)/i.exec(xhr.getResponseHeader("Content-Disposition") || "");
+                    var url = URL.createObjectURL(file);
+                    var link = $("<a>").attr({ href: url, download: name ? name[1] : "AccountingSystem.asbackup" }).appendTo("body");
+                    link[0].click();
+                    link.remove();
+                    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                    downloadBackupPassword.add(confirmBackupPassword).val("");
+                },
+                error: function() {
+                    showToast("warning", "بیک‌اپ جوړ نه شو. بیا هڅه وکړئ.");
+                },
+                complete: function() {
+                    downloadBackupButton.add(downloadBackupPassword).add(confirmBackupPassword).prop("disabled", false);
+                }
+            });
+        });
+
+        var restoreBackupForm = $("#restoreBackupForm");
+        var restoreBackupFile = $("#backupFile");
+        var restoreBackupPassword = $("#restoreBackupPassword");
+        var restoreBackupButton = $("#restoreBackupButton");
+        var restoreBackupStatus = $("#restoreBackupStatus");
+        var restoreBackupValidator = new JustValidate("#restoreBackupForm");
+
+        restoreBackupValidator.addField("#backupFile", [{
+            validator: function() {
+                var file = restoreBackupFile[0].files[0];
+                return !!file && /\.(asbackup|zip)$/i.test(file.name) && file.size > 0 && file.size <= 512 * 1024 * 1024;
+            },
+            errorMessage: "تر ۵۱۲ مېګابایټ پورې د بیک‌اپ فایل وټاکئ."
+        }]).addField("#restoreBackupPassword", [{
+            validator: function(value) {
+                var file = restoreBackupFile[0].files[0];
+                return !file || !/\.asbackup$/i.test(file.name) || value.trim().length > 0;
+            },
+            errorMessage: "د بیک‌اپ پټ نوم ولیکئ."
+        }]);
+
+        restoreBackupValidator.onSuccess(function(event) {
+            event.preventDefault();
+            Swal.fire({
+                title: "معلومات بېرته راوګرځوو؟",
+                text: "اوسنی ډیټابېس او عکسونه به د بیک‌اپ په معلوماتو بدل شي.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "هو، بېرته یې راوګرځوئ",
+                cancelButtonText: "لغوه"
+            }).then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                var data = new FormData();
+                data.append("file", restoreBackupFile[0].files[0]);
+                data.append("password", restoreBackupPassword.val());
+                restoreBackupButton.add(restoreBackupFile).add(restoreBackupPassword).prop("disabled", true);
+                restoreBackupStatus.removeClass("d-none alert-danger alert-success").addClass("alert-info")
+                    .text("معلومات بېرته راګرځول کېږي، لږ انتظار وکړئ.");
+
+                $.ajax({
+                    url: "/api/DataBackup/Restore",
+                    type: "POST",
+                    data: data,
+                    contentType: false,
+                    processData: false,
+                    headers: { RequestVerificationToken: restoreBackupForm.find("input[name='__RequestVerificationToken']").val() },
+                    success: function(response) {
+                        restoreBackupStatus.removeClass("alert-info").addClass("alert-success").text(response.message);
+                        setTimeout(function() { window.location.assign(response.redirectUrl); }, 1800);
+                    },
+                    error: function(xhr) {
+                        var message = xhr.getResponseHeader("Content-Type")?.startsWith("text/plain") ? xhr.responseText : null;
+                        restoreBackupStatus.removeClass("alert-info").addClass("alert-danger")
+                            .text(message || "معلومات بېرته راګرځول نه شول. فایل وګورئ او بیا هڅه وکړئ.");
+                        restoreBackupButton.add(restoreBackupFile).add(restoreBackupPassword).prop("disabled", false);
+                    }
+                });
+            });
+        });
+    </script>
+}

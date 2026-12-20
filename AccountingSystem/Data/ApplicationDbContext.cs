@@ -10,6 +10,7 @@ using AccountingSystem.Models.Purchase;
 using AccountingSystem.Models.Sales;
 using AccountingSystem.Models.Shares;
 using System.Security.Claims;
+using AccountingSystem.Models.Messaging;
 
 namespace AccountingSystem.Data
 {
@@ -399,6 +400,11 @@ namespace AccountingSystem.Data
 
         #region Settings
         public DbSet<CompanyInformation> Settings { get; set; }
+        #endregion
+
+        #region Messaging
+        public DbSet<Messages> Messages { get; set; }
+        public DbSet<MessageDetails> MessageDetails { get; set; }
         #endregion
     }
 }

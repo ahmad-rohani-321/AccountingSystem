@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="~/lib/fontawesome/css/fontawesome.min.css" />
     <link rel="stylesheet" href="~/lib/fontawesome/css/solid.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/sale-invoice.css" asp-append-version="true" />
+    <partial name="_InvoiceStyles" />
 </head>
 <body class="app-invoice">
     <main class="invoice-page">
@@ -41,7 +41,7 @@
             <button class="btn btn-primary" id="printInvoiceButton" type="button">چاپ</button>
         </div>
 
-        <article class="invoice-paper">
+        <article class="invoice-paper @(Model.Items.Count <= 10 ? "invoice-paper-single" : "")">
             <div class="invoice-brand">
                 @if (!string.IsNullOrWhiteSpace(company?.Logo))
                 {
@@ -85,6 +85,7 @@
                     <col class="invoice-value-column" />
                     <col class="invoice-value-column" />
                     <col class="invoice-total-column" />
+                    <col class="invoice-remarks-column" />
                 </colgroup>
                 <thead>
                     <tr>
@@ -93,6 +94,7 @@
                         <th scope="col"><span>قیمت</span></th>
                         <th scope="col"><span>تعداد</span></th>
                         <th scope="col"><span>جمله</span></th>
+                        <th scope="col"><span>د جنس ملاحظات</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,21 +103,16 @@
                         var item = Model.Items[i];
                         <tr>
                             <td>@LocalDigits((i + 1).ToString(CultureInfo.InvariantCulture))</td>
-                            <td>
-                                @item.ItemName
-                                @if (!string.IsNullOrWhiteSpace(item.Remarks))
-                                {
-                                    <span class="invoice-item-note">@item.Remarks</span>
-                                }
-                            </td>
+                            <td>@item.ItemName</td>
                             <td><bdi dir="ltr">@FormatAmount(item.PerPrice)</bdi></td>
                             <td><bdi dir="ltr">@FormatAmount(item.Quantity)</bdi> <small>@item.UnitName</small></td>
                             <td><bdi dir="ltr">@FormatAmount(item.TotalPrice)</bdi></td>
+                            <td class="invoice-item-note">@(string.IsNullOrWhiteSpace(item.Remarks) ? "—" : item.Remarks)</td>
                         </tr>
                     }
                     @for (var i = Model.Items.Count; i < 10; i++)
                     {
-                        <tr aria-hidden="true"><td colspan="5">&nbsp;</td></tr>
+                        <tr aria-hidden="true"><td colspan="6">&nbsp;</td></tr>
                     }
                 </tbody>
             </table>

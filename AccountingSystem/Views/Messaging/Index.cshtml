@@ -1,0 +1,77 @@
+@using AccountingSystem.Models
+@{
+    ViewData["Title"] = "پیغامونه";
+    ViewData["Messages"] = "active";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/tom-select/dist/css/tom-select.bootstrap5.css" />
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
+}
+
+<div class="card" id="chatWorkspace" data-text-type="@((int)MessageTypes.Text)" data-image-type="@((int)MessageTypes.Image)">
+    <div class="row g-0 chat-layout">
+        <aside class="col-md-4 col-lg-3 border-end">
+            <div class="p-3 border-bottom">
+                <h1 class="h3 mb-2">پیغامونه</h1>
+                <button type="button" class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#newChatModal">
+                    <i class="fas fa-plus me-2" aria-hidden="true"></i> نوې خبرې
+                </button>
+                <input id="chatSearch" type="search" class="form-control" placeholder="کارن یا خبرې ولټوئ" aria-label="کارن یا خبرې ولټوئ" />
+            </div>
+            <div class="list-group list-group-flush chat-contacts" id="chatContacts"></div>
+        </aside>
+        <section class="col-md-8 col-lg-9 d-flex flex-column">
+            <div class="card-header">
+                <h2 class="card-title mb-0" id="chatTitle">خبرې وټاکئ</h2>
+            </div>
+            <div class="card-body chat-thread" id="chatThread" tabindex="0" aria-label="پیغامونه">
+                <button type="button" class="btn btn-sm d-none mx-auto mb-3" id="chatEarlier">پخواني پیغامونه</button>
+                <div id="chatMessages"></div>
+                <p class="text-muted text-center my-3" id="chatEmpty">له لېست څخه خبرې وټاکئ.</p>
+            </div>
+            <form class="card-footer d-none" id="chatComposer">
+                @Html.AntiForgeryToken()
+                <div class="input-group">
+                    <textarea class="form-control" id="chatText" rows="1" maxlength="4000" placeholder="پیغام ولیکئ" aria-label="پیغام ولیکئ"></textarea>
+                    <button class="btn btn-outline-secondary" type="button" id="chatChooseImage" aria-label="انځور غوره کړئ" title="انځور غوره کړئ">
+                        <i class="fas fa-image" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn btn-primary" id="chatSend" type="submit">استول</button>
+                </div>
+                <input id="chatImage" type="file" accept="image/*" hidden />
+                <div class="d-none mt-2" id="chatAttachment">
+                    <span id="chatAttachmentName"></span>
+                    <button class="btn btn-sm" type="button" id="chatRemoveImage">انځور لرې کړئ</button>
+                </div>
+                <div id="chatStatus" class="text-danger mt-1" role="status"></div>
+            </form>
+        </section>
+    </div>
+</div>
+
+<div class="modal fade" id="newChatModal" tabindex="-1" aria-labelledby="newChatTitle">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newChatTitle">نوې خبرې</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بندول"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="newChatRecipient">ترلاسه کوونکی</label>
+                <select class="form-select" id="newChatRecipient">
+                    <option value="">کارن وټاکئ</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="startNewChat" disabled>خبرې پیل کړئ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
+    <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

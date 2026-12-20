@@ -63,6 +63,9 @@ builder.Services.ConfigureApplicationCookie(p =>
 );
 
 builder.Services.AddScoped<RecoveryCodeService>();
+builder.Services.AddSingleton(connectionString);
+builder.Services.AddSingleton<DataBackupGate>();
+builder.Services.AddSingleton<ApplicationBackupService>();
 
 var app = builder.Build();
 
@@ -71,7 +74,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var tableCount = await context.Database.SqlQueryRaw<int>(
         "SELECT COUNT(*) AS Value FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").SingleAsync();
-    if (tableCount == 0)
+    if (tableCount == 0 || (await context.Database.GetAppliedMigrationsAsync()).Any())
     {
         await context.Database.MigrateAsync();
     }
@@ -87,10 +90,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.Use((context, next) => app.Services.GetRequiredService<DataBackupGate>().InvokeAsync(context, next));
 app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/Items") ||
+    context.Request.Path.StartsWithSegments("/Profiles") || context.Request.Path.StartsWithSegments("/Journal"),
+    branch => branch.UseStaticFiles());
 
 app.MapStaticAssets().AllowAnonymous();
 

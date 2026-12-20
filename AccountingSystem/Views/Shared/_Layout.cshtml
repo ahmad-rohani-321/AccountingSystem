@@ -1,6 +1,10 @@
+@using Microsoft.EntityFrameworkCore
 @inject AccountingSystem.Data.ApplicationDbContext BrandingContext
 @{
-    var logo = await AccountingSystem.Controllers.BrandingController.GetLogoAsync(BrandingContext, Context.RequestAborted);
+    var company = await BrandingContext.Settings.AsNoTracking().OrderBy(x => x.ID)
+        .Select(x => new { x.Name, x.Logo }).FirstOrDefaultAsync(Context.RequestAborted);
+    var logo = company?.Logo;
+    var brandName = string.IsNullOrWhiteSpace(company?.Name) ? "حسابداري" : company.Name;
     var logoVersion = AccountingSystem.Controllers.BrandingController.GetLogoVersion(logo);
     var logoUrl = logoVersion == null ? null : Url.Action("Logo", "Branding", new { v = logoVersion });
 }
@@ -53,7 +57,7 @@
                 <a class="app-workspace-brand" asp-controller="Home" asp-action="Index" aria-label="د حسابدارۍ کور پاڼه">
                     <span class="app-workspace-mark" aria-hidden="true"><i class="fa-solid fa-book-open @(logoUrl == null ? "" : "d-none")" data-default-application-logo></i>
                         <img class="app-company-mark @(logoUrl == null ? "d-none" : "")" data-application-logo src="@logoUrl" alt="" /></span>
-                    <span>حسابداري</span>
+                    <span class="text-truncate" data-application-company-name>@brandName</span>
                 </a>
                 <nav class="navbar-collapse collapse app-workspace-nav" id="navbar-menu" aria-label="اصلي غورنۍ">
                     <ul class="navbar-nav">
@@ -65,6 +69,8 @@
                                 <span class="nav-link-title"> کور پاڼه </span>
                             </a>
                         </li>
+
+                        <li class="nav-item @ViewData["Messages"]"><a class="nav-link" asp-controller="Messaging" asp-action="Index"><span class="nav-link-icon"><i class="fas fa-comments" aria-hidden="true"></i></span>پیغامونه<span class="d-none align-items-center gap-1 ms-1" data-chat-unread><span class="badge bg-red badge-dot" aria-hidden="true"></span><span class="badge bg-red text-white" data-chat-count></span></span></a></li>
 
                         <li class="nav-item dropdown @ViewData["account-tab"] @((User.IsInRole("Administrator") || User.IsInRole("Finance Manager")) ? "" : "d-none")">
                             <button type="button" class="nav-link dropdown-toggle" id="navbarDropdown1"
@@ -349,6 +355,12 @@
                                     </a>
                                 </li>
                                 <li>
+                                    <a class="dropdown-item @ViewData["BackupRestoreSettings"]" asp-controller="Settings" asp-action="BackupRestore">
+                                        <i class="fa-solid fa-database"></i>
+                                        بیک‌اپ او بېرته راګرځول
+                                    </a>
+                                </li>
+                                <li>
                                     <a class="dropdown-item @ViewData["ProfileSettings"]" asp-controller="Auth" asp-action="Profile">
                                         <i class="fa-solid fa-user"></i>
                                         پروفایل
@@ -379,6 +391,7 @@
                         <span>د پاڼو لټون</span>
                         <kbd dir="ltr">Ctrl K</kbd>
                     </button>
+                    <a class="btn app-theme-toggle d-inline-flex px-2" asp-controller="Messaging" asp-action="Index" aria-label="پیغامونه" title="پیغامونه"><i class="fas fa-comments" aria-hidden="true"></i><span class="d-none align-items-center gap-1 ms-1" data-chat-unread><span class="badge bg-red badge-dot" aria-hidden="true"></span><span class="badge bg-red text-white" data-chat-count></span></span></a>
                     <button id="theme-toggle" type="button" class="btn app-theme-toggle" aria-label="تاریک شکل">
                         <i class="fa-solid fa-moon" aria-hidden="true"></i>
                     </button>
@@ -584,6 +597,7 @@
     </script>
     <script src="~/js/chart-theme.js" asp-append-version="true"></script>
     <script src="~/js/workspace.js" asp-append-version="true"></script>
+    <script src="~/js/chat-notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

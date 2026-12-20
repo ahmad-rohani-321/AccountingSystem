@@ -64,10 +64,76 @@
     <button type="submit" class="btn btn-primary w-100">تنظیمات ثبت کړئ</button>
 </form>
 
+<form id="setupRestoreForm" class="border-top mt-4 pt-4">
+    @Html.AntiForgeryToken()
+    <h2 class="h4 mb-3">له بیک‌اپ څخه معلومات بېرته راګرځول</h2>
+    <div class="mb-3">
+        <label class="form-label required" for="setupBackupFile">د بیک‌اپ فایل</label>
+        <input type="file" class="form-control" id="setupBackupFile" accept=".asbackup" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label required" for="setupBackupPassword">د بیک‌اپ پټ نوم</label>
+        <input type="password" class="form-control" id="setupBackupPassword" autocomplete="off" maxlength="128" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary w-100" id="setupRestoreButton">معلومات بېرته راوګرځوئ</button>
+    <div class="alert d-none mt-3 mb-0" id="setupRestoreStatus" role="status"></div>
+</form>
+
 @section Scripts {
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/just-validate/dist/just-validate.production.min.js"></script>
     <script>
+        var setupRestoreForm = $("#setupRestoreForm");
+        var setupBackupFile = $("#setupBackupFile");
+        var setupBackupPassword = $("#setupBackupPassword");
+        var setupRestoreButton = $("#setupRestoreButton");
+        var setupRestoreStatus = $("#setupRestoreStatus");
+        var setupRestoreValidator = new JustValidate("#setupRestoreForm");
+        setupRestoreValidator.addField("#setupBackupFile", [{
+            validator: function() {
+                var file = setupBackupFile[0].files[0];
+                return !!file && /\.asbackup$/i.test(file.name) && file.size > 0 && file.size <= 512 * 1024 * 1024;
+            },
+            errorMessage: "تر ۵۱۲ مېګابایټ پورې خوندي بیک‌اپ فایل وټاکئ."
+        }]).addField("#setupBackupPassword", [{
+            rule: "required",
+            errorMessage: "د بیک‌اپ پټ نوم ولیکئ."
+        }]);
+        setupRestoreValidator.onSuccess(function(event) {
+            event.preventDefault();
+            if (setupRestoreButton.prop("disabled")) {
+                return;
+            }
+
+            var data = new FormData();
+            data.append("file", setupBackupFile[0].files[0]);
+            data.append("password", setupBackupPassword.val());
+            setupRestoreButton.add(setupBackupFile).add(setupBackupPassword).prop("disabled", true);
+            $("#setupForm button[type='submit']").prop("disabled", true);
+            setupRestoreStatus.removeClass("d-none alert-danger").addClass("alert-info")
+                .text("معلومات بېرته راګرځول کېږي، لږ انتظار وکړئ.");
+
+            $.ajax({
+                url: "/api/DataBackup/RestoreSetup",
+                type: "POST",
+                headers: { RequestVerificationToken: setupRestoreForm.find("input[name='__RequestVerificationToken']").val() },
+                data: data,
+                contentType: false,
+                processData: false,
+                success: function(response) {
+                    setupRestoreStatus.removeClass("alert-info").addClass("alert-success").text(response.message);
+                    setTimeout(function() { window.location.assign(response.redirectUrl); }, 1800);
+                },
+                error: function(xhr) {
+                    var message = xhr.getResponseHeader("Content-Type")?.startsWith("text/plain") ? xhr.responseText : null;
+                    setupRestoreStatus.removeClass("alert-info").addClass("alert-danger")
+                        .text(message || "معلومات بېرته راګرځول نه شول. فایل وګورئ او بیا هڅه وکړئ.");
+                    setupRestoreButton.add(setupBackupFile).add(setupBackupPassword).prop("disabled", false);
+                    $("#setupForm button[type='submit']").prop("disabled", false);
+                }
+            });
+        });
+
         var setupFormValidator = new JustValidate("#setupForm");
         setupFormValidator.addField("#FirstName", [
             { rule: "required", errorMessage: "نوم ولیکئ." },

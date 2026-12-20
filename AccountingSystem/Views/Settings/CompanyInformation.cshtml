@@ -158,6 +158,7 @@
                     data: JSON.stringify(data),
                     contentType: "application/json",
                     success: function() {
+                        $("[data-application-company-name]").text(data.name);
                         if (data.logo) {
                             savedLogo = data.logo;
                             $("#applicationFavicon").attr("href", savedLogo);

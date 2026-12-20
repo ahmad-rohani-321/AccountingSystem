@@ -8,5 +8,6 @@ namespace AccountingSystem.Controllers
     public class SettingsController : Controller
     {
         public IActionResult CompanyInformation() => View();
+        public IActionResult BackupRestore() => View();
     }
 }

@@ -933,6 +933,63 @@ namespace AccountingSystem.Migrations
                     b.ToTable("WareHouses");
                 });
 
+            modelBuilder.Entity("AccountingSystem.Models.Messaging.MessageDetails", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MessageText")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MessageType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("MessageDetails");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Messaging.Messages", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ToUser")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ToUser");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("AccountingSystem.Models.Purchase.Purchase", b =>
                 {
                     b.Property<int>("ID")
@@ -1782,6 +1839,36 @@ namespace AccountingSystem.Migrations
                         .HasForeignKey("CreatedByUserId");
 
                     b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Messaging.MessageDetails", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Messaging.Messages", "Message")
+                        .WithMany()
+                        .HasForeignKey("MessageId");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Message");
+                });
+
+            modelBuilder.Entity("AccountingSystem.Models.Messaging.Messages", b =>
+                {
+                    b.HasOne("AccountingSystem.Models.Identity.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId");
+
+                    b.HasOne("AccountingSystem.Models.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("ToUser");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AccountingSystem.Models.Purchase.Purchase", b =>
