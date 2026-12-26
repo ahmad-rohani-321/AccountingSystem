@@ -35,6 +35,7 @@ namespace AccountingSystem.Data
             // see records created by the currently signed-in user.
             modelBuilder.Entity<Account>().HasQueryFilter(x => IsAdministrator || x.AccountTypeID != 8);
             modelBuilder.Entity<AccountType>().HasQueryFilter(x => IsAdministrator || x.ID != 8);
+            modelBuilder.Entity<JournalTransactionType>().HasQueryFilter(x => IsAdministrator || x.ID != 16);
             modelBuilder.Entity<AccountBalance>().HasQueryFilter(x => IsAdministrator || x.Account.AccountTypeID != 8);
             modelBuilder.Entity<AccountContacts>().HasQueryFilter(x => IsAdministrator || x.Account.AccountTypeID != 8);
             modelBuilder.Entity<Sales>().HasQueryFilter(x => IsAdministrator ||

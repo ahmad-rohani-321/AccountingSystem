@@ -712,8 +712,7 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpGet("GetTransactionTypes")]
         public async Task<ActionResult> GetTransactionTypes()
         {
-            var canAccessShares = SystemRoles.CanAccessShares(User);
-            return Ok(await _context.JournalEntryTransactionTypes.Where(x => canAccessShares || x.ID != 16).ToListAsync());
+            return Ok(await _context.JournalEntryTransactionTypes.ToListAsync());
         }
         #endregion
     }
