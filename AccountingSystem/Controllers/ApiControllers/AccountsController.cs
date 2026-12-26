@@ -39,6 +39,10 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpGet("GetAccountBalance/{id}")]
         public async Task<ActionResult> GetAccountBalance(int id)
         {
+            if (!await _context.Accounts.AnyAsync(x => x.ID == id))
+            {
+                return NotFound();
+            }
             var balance = await _context.AccountBalances
                 .Include(ab => ab.Currency)
                 .Where(ab => ab.AccountID == id)
@@ -56,6 +60,10 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpGet("GetAccountCurrencyBalance/{currencyId}/{accountId}")]
         public async Task<ActionResult> GetAccountCurrencyBalance(int currencyId, int accountId)
         {
+            if (!await _context.Accounts.AnyAsync(x => x.ID == accountId))
+            {
+                return NotFound();
+            }
             var data = await _context.AccountBalances
                 .Include(ab => ab.Currency)
                 .FirstOrDefaultAsync(x => x.CurrencyID == currencyId && x.AccountID == accountId);
@@ -181,6 +189,7 @@ namespace AccountingSystem.Controllers.ApiControllers
             return Ok(data);
         }
 
+        [Authorize(Roles = SystemRoles.ShareAdministrators)]
         [HttpGet("ContributorAccounts")]
         public async Task<ActionResult> GetContributorAccounts()
         {
@@ -247,6 +256,10 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpPost("CreatePersonAccount")]
         public async Task<ActionResult> CreatePeoplAccount(PeopleAccountViewModel personModel)
         {
+            if (personModel?.AccountTypeId == 8 && !SystemRoles.CanAccessShares(User))
+            {
+                return Forbid();
+            }
             string user = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
             if (personModel.Name == null || personModel.Name == string.Empty)
             {
@@ -364,7 +377,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             CreatedByUserId = user,
                             CreationDate = DateTime.Now,
                             Details = $"د {personModel.Name} په نوم حساب جوړ سو.",
-                            ModelName = "حسابونه"
+                            ModelName = personModel.AccountTypeId == 8 ? "ونډې" : "حسابونه"
                         }
                         );
                     await _context.SaveChangesAsync();
@@ -384,6 +397,10 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpPost("CreateAccount")]
         public async Task<ActionResult> CreateAccount(AccountsViewModel model)
         {
+            if (model?.AccountTypeId == 8 && !SystemRoles.CanAccessShares(User))
+            {
+                return Forbid();
+            }
             string user = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
             if (model.Name == null || model.Name == string.Empty)
             {
@@ -484,7 +501,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             CreatedByUserId = user,
                             CreationDate = DateTime.Now,
                             Details = $"د {model.Name} په نوم حساب جوړ سو.",
-                            ModelName = "حسابونه"
+                            ModelName = model.AccountTypeId == 8 ? "ونډې" : "حسابونه"
                         }
                         );
                     await _context.SaveChangesAsync();
@@ -518,7 +535,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                     CreatedByUserId = user,
                     CreationDate = DateTime.Now,
                     Details = $"د {account.Name} په نوم حساب {activeStatus} سو.",
-                    ModelName = "حسابونه"
+                    ModelName = account.AccountTypeID == 8 ? "ونډې" : "حسابونه"
                 }
                 );
             await _context.SaveChangesAsync();
@@ -530,8 +547,16 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpPut("UpdatePersonAccount")]
         public async Task<ActionResult> UpdatePersonAccount(PeopleAccountViewModel personModel)
         {
+            if (personModel?.AccountTypeId == 8 && !SystemRoles.CanAccessShares(User))
+            {
+                return Forbid();
+            }
             string user = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
             var account = await _context.Accounts.FindAsync(personModel.Id);
+            if (account?.AccountTypeID == 8 && personModel.AccountTypeId != 8)
+            {
+                return BadRequest("د شریک حساب ډول بدلولای نه شئ.");
+            }
             if (account == null)
             {
                 return BadRequest("حساب ونه موندل سو.");
@@ -558,6 +583,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 try
                 {
                     account.Name = personModel.Name;
+                    var isShareRelated = account.AccountTypeID == 8 || personModel.AccountTypeId == 8;
                     account.AccountTypeID = personModel.AccountTypeId;
                     account.Code = personModel.Code;
                     await _context.SaveChangesAsync();
@@ -576,7 +602,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             CreatedByUserId = user,
                             CreationDate = DateTime.Now,
                             Details = $"د {personModel.Name} په نوم حساب تغیر سو.",
-                            ModelName = "حسابونه"
+                            ModelName = isShareRelated ? "ونډې" : "حسابونه"
                         }
                         );
 
@@ -597,8 +623,16 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpPut("UpdateAccount")]
         public async Task<ActionResult> UpdateAccount(AccountsViewModel model)
         {
+            if (model?.AccountTypeId == 8 && !SystemRoles.CanAccessShares(User))
+            {
+                return Forbid();
+            }
             string user = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value;
             var account = await _context.Accounts.FindAsync(model.Id);
+            if (account?.AccountTypeID == 8 && model.AccountTypeId != 8)
+            {
+                return BadRequest("د شریک حساب ډول بدلولای نه شئ.");
+            }
             if (account == null)
             {
                 return BadRequest("حساب ونه موندل سو.");
@@ -620,6 +654,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                 try
                 {
                     account.Name = model.Name;
+                    var isShareRelated = account.AccountTypeID == 8 || model.AccountTypeId == 8;
                     account.AccountTypeID = model.AccountTypeId;
                     account.Code = model.Code;
 
@@ -630,7 +665,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             CreatedByUserId = user,
                             CreationDate = DateTime.Now,
                             Details = $"د {model.Name} په نوم حساب تغیر سو.",
-                            ModelName = "حسابونه"
+                            ModelName = isShareRelated ? "ونډې" : "حسابونه"
                         }
                         );
 
@@ -659,6 +694,7 @@ namespace AccountingSystem.Controllers.ApiControllers
             var list = await _context.AccountTypes.Where(x => typeIds.Contains(x.ID)).ToListAsync();
             return Ok(list);
         }
+        [Authorize(Roles = SystemRoles.ShareAdministrators)]
         [HttpGet("GetContributorAccountTypes")]
         public async Task<ActionResult> GetContributorAccountTypes()
         {
@@ -676,7 +712,8 @@ namespace AccountingSystem.Controllers.ApiControllers
         [HttpGet("GetTransactionTypes")]
         public async Task<ActionResult> GetTransactionTypes()
         {
-            return Ok(await _context.JournalEntryTransactionTypes.ToListAsync());
+            var canAccessShares = SystemRoles.CanAccessShares(User);
+            return Ok(await _context.JournalEntryTransactionTypes.Where(x => canAccessShares || x.ID != 16).ToListAsync());
         }
         #endregion
     }

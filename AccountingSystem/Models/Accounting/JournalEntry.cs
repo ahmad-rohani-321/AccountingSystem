@@ -11,6 +11,7 @@ public class JournalEntry : BaseEntity
     public decimal Balance { get; set; }
     public string ChequePhoto { get; set; }
     public string Remarks { get; set; }
+    public bool IsShareRelated { get; set; }
     public int TransactionTypeID { get; set; }
     [ForeignKey(nameof(TransactionTypeID))]
     public JournalTransactionType TransactionType { get; set; }

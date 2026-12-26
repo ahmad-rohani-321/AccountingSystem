@@ -17,7 +17,8 @@ namespace AccountingSystem.Controllers.ApiControllers
         [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Finance)]
         public async Task<ActionResult> GetAccountBalancesDashboard(string accountTypeId = null, string accountId = null)
         {
-            int[] accountTypeIds = [1, 2, 3, 4, 5, 8, 9];
+            int[] accountTypeIds = AccountingSystem.Models.Identity.SystemRoles.CanAccessShares(User)
+                ? [1, 2, 3, 4, 5, 8, 9] : [1, 2, 3, 4, 5, 9];
             var selectedAccountTypeId = 0;
             var selectedAccountId = 0;
             if ((!string.IsNullOrWhiteSpace(accountTypeId) && !int.TryParse(accountTypeId, out selectedAccountTypeId)) ||

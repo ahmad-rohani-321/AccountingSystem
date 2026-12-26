@@ -13,12 +13,15 @@ $(function() {
         valueField: "id",
         labelField: "name",
         searchField: "name",
+        maxItems: 20,
+        placeholder: "کارنان وټاکئ",
         create: false,
         render: {
             no_results: function() { return '<div class="no-results">کارن ونه موندل شو.</div>'; }
         }
     });
     var entries = [];
+    var contactsRequest;
     var recipientOptions = "";
     var currentUser;
     var active;
@@ -39,12 +42,21 @@ $(function() {
                 .on("click", function() { selectConversation(entry); }).appendTo(contacts);
             $("<span>").addClass("avatar avatar-sm bg-primary-lt flex-shrink-0").attr("aria-hidden", "true")
                 .text(entry.label.trim().charAt(0)).appendTo(button);
-            $("<span>").addClass("text-truncate").text(entry.label).appendTo(button);
+            $("<span>").addClass("text-truncate").toggleClass("fw-bold", entry.unreadCount > 0)
+                .text(entry.label).appendTo(button);
+            if (entry.unreadCount > 0) {
+                $("<span>").addClass("badge bg-primary text-white ms-auto flex-shrink-0")
+                    .attr("aria-label", entry.unreadCount + " نالوستي پیغامونه")
+                    .text(entry.unreadCount).appendTo(button);
+            }
         });
     }
 
     function loadContacts() {
-        $.ajax({
+        if (contactsRequest) {
+            contactsRequest.abort();
+        }
+        contactsRequest = $.ajax({
             url: "/api/Chat/Conversations",
             type: "GET",
             success: function(data) {
@@ -55,15 +67,11 @@ $(function() {
                     recipientSelect.clearOptions();
                     recipientSelect.addOptions(data.contacts);
                     recipientSelect.setValue(selectedRecipient, true);
-                    $("#startNewChat").prop("disabled", !recipientSelect.getValue());
+                    $("#startNewChat").prop("disabled", !recipientSelect.getValue().length);
                     recipientOptions = options;
                 }
                 currentUser = data.currentUser;
-                entries = data.conversations.concat(data.contacts.filter(function(contact) {
-                    return !data.conversations.some(function(entry) { return entry.first === currentUser && entry.second === contact.id; });
-                }).map(function(contact) {
-                    return { first: currentUser, second: contact.id, label: contact.name, canSend: true };
-                }));
+                entries = data.conversations;
                 renderContacts();
             }
         });
@@ -75,7 +83,7 @@ $(function() {
         }
         active = { ...entry };
         $("#chatTitle").text(entry.label);
-        $("#chatEmpty").text("تر اوسه پیغام نشته.").removeClass("d-none");
+        $("#chatEmpty").text(entry.recipients ? "پیغام به هر ټاکل شوي کارن ته جلا واستول شي." : "تر اوسه پیغام نشته.").removeClass("d-none");
         composer.toggleClass("d-none", !entry.canSend);
         text.val("");
         clearImage();
@@ -119,7 +127,6 @@ $(function() {
                                 $("#chatEmpty").removeClass("d-none");
                             }
                             $(document).trigger("chatUnreadChanged");
-                            loadContacts();
                         },
                         error: function(xhr) {
                             button.prop("disabled", false);
@@ -155,7 +162,7 @@ $(function() {
 
     function loadMessages(mode) {
         var selected = active;
-        if (!selected || selected.loading) {
+        if (!selected || selected.recipients || selected.loading) {
             return;
         }
         selected.loading = true;
@@ -215,19 +222,52 @@ $(function() {
     }
 
     $("#newChatRecipient").on("change", function() {
-        $("#startNewChat").prop("disabled", !$(this).val());
+        $("#startNewChat").prop("disabled", !recipientSelect.getValue().length);
     });
     $("#startNewChat").on("click", function() {
-        var recipient = recipientSelect.getValue();
+        var recipients = recipientSelect.getValue();
+        if (!recipients.length || sending) {
+            return;
+        }
+        $("#newChatModal").modal("hide");
+        if (recipients.length > 1) {
+            selectConversation({
+                first: currentUser,
+                recipients: recipients,
+                label: recipients.map(function(id) { return recipientSelect.options[id].name; }).join("، "),
+                canSend: true
+            });
+            return;
+        }
+        var recipient = recipients[0];
         var entry = entries.find(function(item) {
             return item.first === currentUser && item.second === recipient && item.canSend;
         });
-        if (entry && !sending) {
-            $("#newChatModal").modal("hide");
-            selectConversation(entry);
+        var contact = recipientSelect.options[recipient];
+        if (contact) {
+            selectConversation(entry || { first: currentUser, second: recipient, label: contact.name, canSend: true });
         }
     });
     $("#chatSearch").on("input", renderContacts);
+    text.on("keydown", function(event) {
+        if (event.key !== "Enter" || event.originalEvent?.isComposing || event.which === 229) {
+            return;
+        }
+        if (event.shiftKey || event.altKey) {
+            event.preventDefault();
+            if (this.value.length - (this.selectionEnd - this.selectionStart) < this.maxLength) {
+                this.setRangeText("\n", this.selectionStart, this.selectionEnd, "end");
+                this.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            return;
+        }
+        if (!event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            if (!sending && !event.originalEvent?.repeat) {
+                composer[0].requestSubmit();
+            }
+        }
+    });
     earlier.on("click", function() { loadMessages("older"); });
     $("#chatChooseImage").on("click", function() { image.trigger("click"); });
     $("#chatRemoveImage").on("click", clearImage);
@@ -264,7 +304,11 @@ $(function() {
         status.empty();
         try {
             var data = new FormData();
-            data.append("recipient", active.second);
+            if (active.recipients) {
+                active.recipients.forEach(function(id) { data.append("recipients", id); });
+            } else {
+                data.append("recipient", active.second);
+            }
             if (file) {
                 if (file.size === 0 || file.size > 5 * 1024 * 1024) {
                     status.text("تر ۵ مېګابایټ پورې انځور وټاکئ.");
@@ -298,7 +342,11 @@ $(function() {
             });
             text.val("");
             clearImage();
-            loadMessages("new");
+            if (active.recipients) {
+                showToast("success", "پیغام ټولو ټاکل شوو کارنانو ته واستول شو.");
+            } else {
+                loadMessages("new");
+            }
             loadContacts();
         } catch (xhr) {
             showError(xhr, "پیغام ونه استول شو.");
@@ -310,6 +358,7 @@ $(function() {
     });
 
     loadContacts();
-    setInterval(loadContacts, 10000);
+    $(document).on("chatUnreadChanged", loadContacts);
+    setInterval(loadContacts, 4000);
     setInterval(function() { loadMessages("new"); }, 3500);
 });

@@ -61,6 +61,18 @@ public class ProfileController(UserManager<User> userManager, SignInManager<User
                 x.CreationDate
             })
             .ToListAsync();
+        if (!SystemRoles.CanAccessShares(User))
+        {
+            var shareholderNames = await _context.Accounts.IgnoreQueryFilters()
+                .Where(x => x.AccountTypeID == 8 && x.Name != null)
+                .Select(x => x.Name).ToListAsync();
+            history.RemoveAll(entry => entry.ModelName is "ونډې" or "د ونډو وېش" ||
+                (entry.Details != null && shareholderNames.Any(name =>
+                    (entry.ModelName == "حسابونه" && entry.Details.StartsWith($"د {name} په نوم حساب ", StringComparison.Ordinal)) ||
+                    (entry.ModelName == "نقدي معاملات" &&
+                     (entry.Details.StartsWith($"د {name} څخه ", StringComparison.Ordinal) ||
+                      entry.Details.Contains($" څخه {name} ته ", StringComparison.Ordinal))))));
+        }
         return Ok(history);
     }
 

@@ -1,6 +1,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject AccountingSystem.Data.ApplicationDbContext BrandingContext
 @{
+    var canAccessShares = AccountingSystem.Models.Identity.SystemRoles.CanAccessShares(User);
     var company = await BrandingContext.Settings.AsNoTracking().OrderBy(x => x.ID)
         .Select(x => new { x.Name, x.Logo }).FirstOrDefaultAsync(Context.RequestAborted);
     var logo = company?.Logo;
@@ -72,7 +73,7 @@
 
                         <li class="nav-item @ViewData["Messages"]"><a class="nav-link" asp-controller="Messaging" asp-action="Index"><span class="nav-link-icon"><i class="fas fa-comments" aria-hidden="true"></i></span>پیغامونه<span class="d-none align-items-center gap-1 ms-1" data-chat-unread><span class="badge bg-red badge-dot" aria-hidden="true"></span><span class="badge bg-red text-white" data-chat-count></span></span></a></li>
 
-                        <li class="nav-item dropdown @ViewData["account-tab"] @((User.IsInRole("Administrator") || User.IsInRole("Finance Manager")) ? "" : "d-none")">
+                        <li class="nav-item dropdown @ViewData["account-tab"] @((canAccessShares || User.IsInRole("Finance Manager")) ? "" : "d-none")">
                             <button type="button" class="nav-link dropdown-toggle" id="navbarDropdown1"
                                data-bs-toggle="dropdown"
                                aria-expanded="false">
@@ -97,14 +98,14 @@
                                     </a>
                                 </li>
 
+                                @if (canAccessShares)
+                                {
                                 <li>
                                     <a class="dropdown-item @ViewData["accountcontributors"]" asp-controller="Account" asp-action="Contributors">
                                         <i class="fa-solid fa-people-group"></i>
                                         شریکان
                                     </a>
                                 </li>
-                                @if (User.IsInRole("Administrator"))
-                                {
                                 <li>
                                     <a class="dropdown-item @ViewData["accountsharesdivider"]" asp-controller="Account" asp-action="SharesDivider">
                                         <i class="fa-solid fa-chart-pie"></i>
@@ -259,7 +260,7 @@
                         </li>
 
 
-                        <li class="nav-item dropdown @ViewData["Reports"] @((User.IsInRole("Administrator") || User.IsInRole("Seller") || User.IsInRole("Purchaser") || User.IsInRole("Finance Manager")) ? "" : "d-none")">
+                        <li class="nav-item dropdown @ViewData["Reports"] @((canAccessShares || User.IsInRole("Seller") || User.IsInRole("Purchaser") || User.IsInRole("Finance Manager")) ? "" : "d-none")">
                             <button type="button" class="nav-link dropdown-toggle" id="navbarDropdown6"
                                data-bs-toggle="dropdown"
                                aria-expanded="false">
@@ -288,7 +289,7 @@
                                         د حسابونو بلانس ډشبورډ
                                     </a>
                                 </li>
-                                @if (User.IsInRole("Administrator"))
+                                @if (canAccessShares)
                                 {
                                     <li>
                                         <a class="dropdown-item @ViewData["BalanceSheetReports"]" asp-controller="Report" asp-action="BalanceSheet">
@@ -296,6 +297,9 @@
                                             بیلانس شیټ
                                         </a>
                                     </li>
+                                }
+                                @if (User.IsInRole("Administrator"))
+                                {
                                     <li>
                                         <a class="dropdown-item @ViewData["StockCardReports"]" asp-controller="Report" asp-action="StockCard">
                                             <i class="fa-solid fa-clipboard-list me-2"></i>

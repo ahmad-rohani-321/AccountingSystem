@@ -95,6 +95,22 @@ app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/Journal", out var file) && file.HasValue &&
+        !SystemRoles.CanAccessShares(context.User))
+    {
+        var name = file.Value.TrimStart('/');
+        var database = context.RequestServices.GetRequiredService<ApplicationDbContext>();
+        if (context.User.Identity?.IsAuthenticated != true ||
+            !await database.JournalEntries.AnyAsync(entry => entry.ChequePhoto == name, context.RequestAborted))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+    }
+    await next(context);
+});
 app.UseWhen(context => context.Request.Path.StartsWithSegments("/Items") ||
     context.Request.Path.StartsWithSegments("/Profiles") || context.Request.Path.StartsWithSegments("/Journal"),
     branch => branch.UseStaticFiles());

@@ -13,7 +13,7 @@ namespace AccountingSystem.Controllers
         [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Finance)]
         public IActionResult AccountBalancesDashboard() => View();
 
-        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Administrator)]
+        [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.ShareAdministrators)]
         public IActionResult BalanceSheet() => View();
 
         [Authorize(Roles = AccountingSystem.Models.Identity.SystemRoles.Administrator)]

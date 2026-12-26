@@ -25,7 +25,7 @@ namespace AccountingSystem.Data
             IdentityUserToken<string>> (options)
     {
         private string CurrentUserId => httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-        private bool IsAdministrator => httpContextAccessor.HttpContext?.User.IsInRole(SystemRoles.Administrator) == true;
+        private bool IsAdministrator => SystemRoles.CanAccessShares(httpContextAccessor.HttpContext?.User);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,13 +33,26 @@ namespace AccountingSystem.Data
 
             // Administrators can see all transaction records. Other roles can only
             // see records created by the currently signed-in user.
-            modelBuilder.Entity<Sales>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
-            modelBuilder.Entity<SaleDetails>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
-            modelBuilder.Entity<Purchase>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
-            modelBuilder.Entity<PurchaseDetails>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
-            modelBuilder.Entity<JournalEntry>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
+            modelBuilder.Entity<Account>().HasQueryFilter(x => IsAdministrator || x.AccountTypeID != 8);
+            modelBuilder.Entity<AccountType>().HasQueryFilter(x => IsAdministrator || x.ID != 8);
+            modelBuilder.Entity<AccountBalance>().HasQueryFilter(x => IsAdministrator || x.Account.AccountTypeID != 8);
+            modelBuilder.Entity<AccountContacts>().HasQueryFilter(x => IsAdministrator || x.Account.AccountTypeID != 8);
+            modelBuilder.Entity<Sales>().HasQueryFilter(x => IsAdministrator ||
+                (x.CreatedByUserId == CurrentUserId && x.Account.AccountTypeID != 8));
+            modelBuilder.Entity<SaleDetails>().HasQueryFilter(x => IsAdministrator ||
+                (x.CreatedByUserId == CurrentUserId && x.Sale.Account.AccountTypeID != 8));
+            modelBuilder.Entity<Purchase>().HasQueryFilter(x => IsAdministrator ||
+                (x.CreatedByUserId == CurrentUserId && x.Account.AccountTypeID != 8));
+            modelBuilder.Entity<PurchaseDetails>().HasQueryFilter(x => IsAdministrator ||
+                (x.CreatedByUserId == CurrentUserId && x.Purchase.Account.AccountTypeID != 8));
+            modelBuilder.Entity<JournalEntry>().HasQueryFilter(x => IsAdministrator ||
+                (x.CreatedByUserId == CurrentUserId && !x.IsShareRelated && x.AccountBalance.Account.AccountTypeID != 8 &&
+                 x.TransactionTypeID != 16 &&
+                 !(x.TransactionTypeID == 11 && (x.AccountBalance.Account.AccountTypeID == 1 || x.AccountBalance.Account.AccountTypeID == 2))));
             modelBuilder.Entity<StockTransactions>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
-            modelBuilder.Entity<Share>().HasQueryFilter(x => IsAdministrator || x.CreatedByUserId == CurrentUserId);
+            modelBuilder.Entity<Share>().HasQueryFilter(x => IsAdministrator);
+            modelBuilder.Entity<SharesCalculator>().HasQueryFilter(x => IsAdministrator);
+            modelBuilder.Entity<SharesDivider>().HasQueryFilter(x => IsAdministrator);
             modelBuilder.Entity<SharesDivider>()
                 .HasIndex(x => new { x.SharesCalculatorID, x.ShareId })
                 .IsUnique();

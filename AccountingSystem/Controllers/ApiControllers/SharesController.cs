@@ -10,7 +10,7 @@ using AccountingSystem.Models.Identity;
 
 namespace AccountingSystem.Controllers.ApiControllers
 {
-    [Authorize(Roles = SystemRoles.Administrator)]
+    [Authorize(Roles = SystemRoles.ShareAdministrators)]
     [Route("api/[controller]")]
     [ApiController]
     public class SharesController(ApplicationDbContext context, IHttpContextAccessor accessor) : ControllerBase
@@ -156,6 +156,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                     Debit = request.Amount,
                     Remarks = request.Remarks.Trim(),
                     TransactionTypeID = 11,
+                    IsShareRelated = true,
                     ChequePhoto = string.Empty,
                     CreatedByUserId = user,
                     CreationDate = date
@@ -167,6 +168,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                     Credit = request.Amount,
                     Remarks = request.Remarks.Trim(),
                     TransactionTypeID = 11,
+                    IsShareRelated = true,
                     ChequePhoto = string.Empty,
                     CreatedByUserId = user,
                     CreationDate = date
@@ -285,6 +287,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                         Debit = item.Amount > 0 ? item.Amount : 0,
                         Credit = item.Amount < 0 ? Math.Abs(item.Amount) : 0,
                         TransactionTypeID = 16,
+                        IsShareRelated = true,
                         ChequePhoto = string.Empty,
                         Remarks = remarks,
                         CreatedByUserId = user,

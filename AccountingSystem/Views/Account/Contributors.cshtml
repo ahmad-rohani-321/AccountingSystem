@@ -395,7 +395,7 @@ $(document).ready(function() {
                             .attr("data-info", JSON.stringify({ id: rows.id, name: rows.name }))
                             .appendTo(buttonGroup);
 
-                        @if (User.IsInRole(AccountingSystem.Models.Identity.SystemRoles.Administrator))
+                        @if (AccountingSystem.Models.Identity.SystemRoles.CanAccessShares(User))
                         {
                             <text>
                             $("<a>")

@@ -36,6 +36,12 @@ public class ChatController(ApplicationDbContext context) : ControllerBase
                 FromName = x.CreatedByUser.FirstName + " " + x.CreatedByUser.LastName,
                 ToName = x.User.FirstName + " " + x.User.LastName
             }).Distinct().ToListAsync(cancellationToken);
+        var unreadBySender = await context.MessageDetails
+            .Where(x => !x.IsRead && x.Message.ToUser == user && x.Message.CreatedByUserId != null &&
+                x.Message.CreatedByUserId != user)
+            .GroupBy(x => x.Message.CreatedByUserId)
+            .Select(group => new { Sender = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(x => x.Sender, x => x.Count, cancellationToken);
 
         return Ok(new
         {
@@ -45,12 +51,14 @@ public class ChatController(ApplicationDbContext context) : ControllerBase
                 {
                     var pair = group.First();
                     var mine = pair.From == user || pair.To == user;
+                    var other = pair.To == user ? pair.From : pair.To;
                     return new
                     {
                         First = mine ? user : pair.From,
-                        Second = pair.To == user ? pair.From : pair.To,
+                        Second = other,
                         Label = mine ? (pair.From == user ? pair.ToName : pair.FromName) : pair.FromName + " / " + pair.ToName,
-                        CanSend = mine && contacts.Any(x => x.Id == (pair.From == user ? pair.To : pair.From))
+                        CanSend = mine && contacts.Any(x => x.Id == other),
+                        UnreadCount = mine ? unreadBySender.GetValueOrDefault(other) : 0
                     };
                 }),
             CurrentUser = user
@@ -151,13 +159,19 @@ public class ChatController(ApplicationDbContext context) : ControllerBase
     [HttpPost("Send")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxImageSize + 65536)]
-    public async Task<IActionResult> Send([FromForm] string recipient, [FromForm] string text, [FromForm] IFormFile image,
+    public async Task<IActionResult> Send([FromForm] string recipient, [FromForm] string[] recipients, [FromForm] string text, [FromForm] IFormFile image,
         CancellationToken cancellationToken)
     {
         var sender = CurrentUserId;
-        if (sender == recipient || !await context.Users.AnyAsync(x => x.Id == recipient && x.IsActive, cancellationToken))
+        var targets = recipients?.Length > 0 ? recipients.Distinct().ToArray() : new[] { recipient };
+        if (targets.Length > 20)
         {
-            return BadRequest("یو فعال ترلاسه کوونکی وټاکئ.");
+            return BadRequest("تر ۲۰ پورې ترلاسه کوونکي وټاکئ.");
+        }
+        if (targets.Any(x => string.IsNullOrWhiteSpace(x) || x == sender) ||
+            await context.Users.CountAsync(x => targets.Contains(x.Id) && x.IsActive, cancellationToken) != targets.Length)
+        {
+            return BadRequest("فعال ترلاسه کوونکي وټاکئ.");
         }
         text = text?.Trim();
         var hasText = !string.IsNullOrEmpty(text);
@@ -181,11 +195,11 @@ public class ChatController(ApplicationDbContext context) : ControllerBase
         }
 
         var now = DateTime.UtcNow;
-        context.MessageDetails.Add(new MessageDetails
+        context.MessageDetails.AddRange(targets.Select(target => new MessageDetails
         {
-            Message = new Messages { CreatedByUserId = sender, ToUser = recipient, CreationDate = now },
+            Message = new Messages { CreatedByUserId = sender, ToUser = target, CreationDate = now },
             CreatedByUserId = sender, CreationDate = now, MessageType = type, MessageText = text
-        });
+        }));
         await context.SaveChangesAsync(cancellationToken);
         return Ok();
     }

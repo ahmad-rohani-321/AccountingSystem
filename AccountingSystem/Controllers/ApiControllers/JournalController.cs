@@ -198,6 +198,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                     }
                     var creditAccount = await _context.Accounts.FirstOrDefaultAsync(x => x.ID == request.CreditAccountId);
                     var debitAccount = await _context.Accounts.FirstOrDefaultAsync(x => x.ID == request.DebitAccountId);
+                    var isShareRelated = creditAccount.AccountTypeID == 8 || debitAccount.AccountTypeID == 8;
 
                     var creditAccountBalance = await _context.AccountBalances.FirstOrDefaultAsync(x => x.CurrencyID == request.CreditCurrencyId && x.AccountID == request.CreditAccountId);
                     var debitAccountBalance = await _context.AccountBalances.FirstOrDefaultAsync(x => x.CurrencyID == request.DebitCurrencyId && x.AccountID == request.DebitAccountId);
@@ -244,6 +245,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                         Debit = request.Amount,
                         Remarks = request.Remarks,
                         TransactionTypeID = trnsactionType.DTT,
+                        IsShareRelated = isShareRelated,
                         ChequePhoto = fileName
                     });
 
@@ -259,6 +261,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             Credit = request.Amount,
                             Remarks = request.Remarks,
                             TransactionTypeID = trnsactionType.DTT,
+                            IsShareRelated = isShareRelated,
                             ChequePhoto = fileName
                         });
                     }
@@ -275,6 +278,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                         Credit = calcualtedCreditAmount,
                         Remarks = request.Remarks,
                         TransactionTypeID = trnsactionType.CTT,
+                        IsShareRelated = isShareRelated,
                         ChequePhoto = fileName
                     });
 
@@ -290,6 +294,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                             Debit = calcualtedCreditAmount,
                             Remarks = request.Remarks,
                             TransactionTypeID = trnsactionType.CTT,
+                            IsShareRelated = isShareRelated,
                             ChequePhoto = fileName
                         });
                     }
@@ -298,7 +303,7 @@ namespace AccountingSystem.Controllers.ApiControllers
                         CreatedByUserId = user,
                         CreationDate = DateTime.Now,
                         Details = $"د {debitAccount.Name} څخه {creditAccount.Name} ته {request.Amount} انتقال سو.",
-                        ModelName = "نقدي معاملات"
+                        ModelName = isShareRelated ? "ونډې" : "نقدي معاملات"
                     });
                     await _context.SaveChangesAsync();
                     await transaction.CommitAsync();

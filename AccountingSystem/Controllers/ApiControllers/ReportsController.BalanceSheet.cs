@@ -10,7 +10,7 @@ namespace AccountingSystem.Controllers.ApiControllers;
 public partial class ReportsController
 {
     [HttpGet("GetBalanceSheet")]
-    [Authorize(Roles = SystemRoles.Administrator)]
+    [Authorize(Roles = SystemRoles.ShareAdministrators)]
     public async Task<ActionResult> GetBalanceSheet(string period = "today", DateTime? startDate = null,
         DateTime? endDate = null, int? currencyId = null, CancellationToken cancellationToken = default, bool excel = false)
     {
